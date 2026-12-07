@@ -1,0 +1,1233 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>カリ・ユガの星墓 軌道ガイド V1.2</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b111b;color:#e9f1f6;font:14px/1.55 system-ui,sans-serif}
+main{max-width:650px;margin:auto;padding:12px 10px 35px}
+h1{font-size:19px;margin:0}
+small{color:#a4b6c5;font-size:12px}
+button,select,input{font:inherit;color:inherit;background:#223244;border:1px solid #3b5063;border-radius:8px;padding:8px;min-height:38px}
+button,label.upload,select{cursor:pointer}
+button.active{background:#1e604e;border-color:#67e8b3}
+.upload{background:#166449;border:1px solid #4bd6a0;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.panel{background:#151f2d;border:1px solid #324353;border-radius:12px;padding:10px;margin:8px 0}
+#file{display:none}
+canvas{display:block;width:100%;height:auto;touch-action:none;background:#172434;border-radius:8px}
+.readouts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.readouts div{background:#1b2a39;padding:7px;border-radius:7px;font-size:12px}
+.readouts strong{display:block;font-size:19px}
+#status{color:#a7e5ce}
+#warning{color:#f9ca87}
+details summary{cursor:pointer;font-weight:600}
+input[type=number]{width:76px}
+input[type=checkbox]{min-height:auto}
+label{display:inline-flex;gap:5px;align-items:center}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+#objects{display:grid;gap:6px;margin-top:8px}
+.obj{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.obj button{padding:4px 7px;min-height:30px}
+.obj input{width:65px;min-height:30px}
+.obj span{flex:1;min-width:80px}
+a{color:#a1d8ff}
+</style>
+</head>
+<body>
+<main>
+<h1>カリ・ユガの星墓 軌道ガイド V1.2</h1>
+<small>全6面の自動配置・ブロック判定調整版</small>
+
+<div class="panel bar">
+<label class="upload" for="file">📷 スクショを読み込む</label>
+<input id="file" type="file" accept="image/*">
+<button id="demo">練習</button>
+</div>
+
+<div class="panel">
+<div class="bar">
+<label>BATTLE
+<select id="stage">
+<option value="">選択</option>
+<option selected>1</option>
+<option>2</option>
+<option>3</option>
+<option>4</option>
+<option>5</option>
+<option>6</option>
+</select>
+</label>
+<select id="character">
+<option value="rover">ロヴァー（ABあり）</option>
+<option value="aramis">アラミス（ABなし）</option>
+<option value="other">その他</option>
+</select>
+<label><input id="ab" type="checkbox" checked>AB</label>
+<label>開始
+<select id="initial">
+<option value="R">反射</option>
+<option value="P">貫通</option>
+</select>
+</label>
+</div>
+<div id="status"></div>
+<small id="hint"></small>
+</div>
+
+<div class="panel">
+<div class="bar">
+<button data-mode="aim" class="active">引っ張る</button>
+<button data-mode="origin">キャラ指定</button>
+<button data-mode="toggle">ブロック切替</button>
+<button data-mode="change">撃種＋</button>
+<button data-mode="sword">剣＋</button>
+<button data-mode="block">ブロック＋</button>
+<button data-mode="field">範囲補正</button>
+</div>
+<small id="instruction">キャラを押して発射方向と逆に引っ張る。</small>
+</div>
+
+<canvas id="c" width="480" height="650"></canvas>
+
+<div class="panel">
+<div class="legend">
+<span style="color:#5edbff">━ 反射</span>
+<span style="color:#ffcd67">━ 貫通</span>
+<span style="color:#f9a653">橙枠：状態要確認</span>
+<span style="color:#a4ed93">緑：剣パネル</span>
+</div>
+<div class="readouts">
+<div>発射角<strong id="angle">—</strong></div>
+<div>剣パネル<strong id="swords">—</strong></div>
+<div>撃種変化<strong id="changes">—</strong></div>
+</div>
+<small id="warning"></small>
+<div class="bar">
+<button id="clearAim">軌道クリア</button>
+<button id="saveImg">画像保存</button>
+<button id="undo">配置を1つ戻す</button>
+</div>
+</div>
+
+<details class="panel">
+<summary>ブロック・パネル配置の確認と補正</summary>
+<small>黄色破線はブロック反射境界です。ブロック切替で上昇・下降を変更できます。</small>
+<div class="bar">
+<button id="saveLayout">このステージの配置を保存</button>
+<button id="loadLayout">保存配置を復元</button>
+<button id="preset">標準配置に戻す</button>
+<button id="phase">からくり状態を一括反転</button>
+<button id="clearLayout">配置をクリア</button>
+</div>
+<div id="objects"></div>
+</details>
+
+<details class="panel">
+<summary>判定・表示設定</summary>
+<div class="bar" style="margin-top:10px">
+<label>左右壁%
+<input id="lr" type="number" min="0" max="20" step="0.05" value="4.75">
+</label>
+<label>上壁%
+<input id="top" type="number" min="0" max="30" step="0.1" value="16.4">
+</label>
+<label>下壁%
+<input id="bottom" type="number" min="0" max="20" step="0.1" value="4">
+</label>
+<label>キャラ半径%
+<input id="radius" type="number" min="0" max="10" step="0.1" value="3.5">
+</label>
+<label>ブロック左右%
+<input id="blockLR" type="number" min="0" max="10" step="0.1" value="4.8">
+</label>
+<label>ブロック上%
+<input id="blockTop" type="number" min="0" max="10" step="0.1" value="5.2">
+</label>
+<label>ブロック下%
+<input id="blockBottom" type="number" min="0" max="10" step="0.1" value="3.3">
+</label>
+<label>反射上限
+<input id="bounce" type="number" min="1" max="20" value="8">
+</label>
+<label>距離
+<input id="length" type="number" min="0.5" max="20" step="0.5" value="5">
+</label>
+<label><input id="showBounds" type="checkbox" checked>境界表示</label>
+<button id="resetSettings">初期値</button>
+</div>
+<small>壁とブロックの補正値は画面横幅に対する割合です。敵・ビットンの接触、速度、減速、ダメージは計算しません。</small>
+</details>
+
+<details class="panel">
+<summary>使い方・注意事項</summary>
+<p>スクショは端末内で処理します。BATTLE番号と手番キャラの認識は試験機能です。認識できない場合は手動で指定してください。</p>
+<p>ブロックの判定は実測値を基にした直角近似です。橙色の枠は状態を確認してください。敵の反射は計算しません。</p>
+<a href="https://game8.jp/monst/848023" target="_blank" rel="noopener">攻略参考：Game8</a>
+</details>
+</main>
+
+<script>
+'use strict';
+
+const $=id=>document.getElementById(id);
+const cv=$('c');
+const ctx=cv.getContext('2d');
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const dot=(a,b)=>a.x*b.x+a.y*b.y;
+const unit=p=>{
+  let n=Math.hypot(p.x,p.y);
+  return n>1e-9?{x:p.x/n,y:p.y/n}:null;
+};
+
+let W=480,H=650,img=null;
+let field={x:0,y:0,w:480,h:650};
+let origin=null,objects=[],aim=null;
+let mode='aim',drag=null,preview=null,demo=false;
+let hudInfo=null,snapImage=null,calibrated=false;
+
+const colors={
+  change:'#b8a5ff',
+  sword:'#a4ed93',
+  block:'#a9bfd2'
+};
+const names={
+  change:'撃種',
+  sword:'剣',
+  block:'ブロック'
+};
+const hints=[
+  'クラーケン処理 → 貫通で内部弱点',
+  'クラーケン処理 → ヤディア同時処理',
+  '剣を踏んでヤディア処理 → 中ボスに挟まる',
+  '右のクラーケン処理 → 剣・撃種を利用',
+  'クラーケンとギャラクシーの間を狙う',
+  'クラーケン → ヤディアのペア処理 → ボス'
+];
+
+const defaults={
+  lr:4.75,
+  top:16.4,
+  bottom:4,
+  radius:3.5,
+  blockLR:4.8,
+  blockTop:5.2,
+  blockBottom:3.3,
+  bounce:8,
+  length:5
+};
+
+function num(id){
+  let e=$(id),v=Number(e.value);
+  return Number.isFinite(v)
+    ?clamp(v,Number(e.min),Number(e.max))
+    :defaults[id];
+}
+
+function cfg(){
+  return {
+    bounds:{
+      l:field.x+field.w*num('lr')/100,
+      r:field.x+field.w*(1-num('lr')/100),
+      t:field.y+field.w*num('top')/100,
+      b:field.y+field.h-field.w*num('bottom')/100
+    },
+    radius:field.w*num('radius')/100,
+    blockLR:field.w*num('blockLR')/100,
+    blockTop:field.w*num('blockTop')/100,
+    blockBottom:field.w*num('blockBottom')/100,
+    ab:$('ab').checked,
+    initial:$('initial').value,
+    limit:num('bounce'),
+    distance:field.w*num('length')
+  };
+}
+
+function rayCircle(p,d,c,r){
+  let q={x:p.x-c.x,y:p.y-c.y};
+  let b=dot(q,d),z=dot(q,q)-r*r;
+  if(z<=1e-7)return b<0?0:null;
+  let det=b*b-z;
+  if(det<0)return null;
+  let t=-b-Math.sqrt(det);
+  return t>=0?t:null;
+}
+
+function blockBounds(o,cf){
+  return {
+    l:o.x-o.w/2-cf.blockLR,
+    r:o.x+o.w/2+cf.blockLR,
+    t:o.y-o.h/2-cf.blockTop,
+    b:o.y+o.h/2+cf.blockBottom
+  };
+}
+
+function rayBox(p,d,b){
+  let near=-Infinity,far=Infinity,n=null;
+  for(let k of ['x','y']){
+    let lo=k==='x'?b.l:b.t;
+    let hi=k==='x'?b.r:b.b;
+    if(Math.abs(d[k])<1e-10){
+      if(p[k]<lo||p[k]>hi)return null;
+      continue;
+    }
+    let a=(lo-p[k])/d[k];
+    let z=(hi-p[k])/d[k];
+    let sgn=-1;
+    if(a>z){[a,z]=[z,a];sgn=1}
+    if(a>near+1e-8){
+      near=a;
+      n=k==='x'?{x:sgn,y:0}:{x:0,y:sgn};
+    }else if(Math.abs(a-near)<=1e-8&&n){
+      n=k==='x'?{x:sgn,y:n.y}:{x:n.x,y:sgn};
+    }
+    far=Math.min(far,z);
+    if(near>far)return null;
+  }
+  return near>=-1e-7&&far>=0
+    ?{t:Math.max(0,near),n}:null;
+}
+
+function simulate(start,dir,obs,cf){
+  const B=cf.bounds,eps=.025;
+  let d=unit(dir);
+  if(!d||B.r<=B.l||B.b<=B.t)
+    return {segments:[],events:[],swords:0,changes:0};
+
+  let p={
+    x:clamp(start.x,B.l,B.r),
+    y:clamp(start.y,B.t,B.b)
+  };
+  let type=cf.initial,remaining=cf.distance;
+  let bounces=0,swords=0,changes=0;
+  let segments=[],events=[],used=new Set(),last=null;
+
+  for(let i=0;i<160&&remaining>eps;i++){
+    let best={t:remaining,kind:'end'};
+    const test=e=>{
+      if(e.t!==null&&e.t>=-1e-7&&e.t<best.t-1e-8)
+        best=e;
+    };
+
+    let tx=d.x>1e-9?(B.r-p.x)/d.x:
+      d.x< -1e-9?(B.l-p.x)/d.x:Infinity;
+    let ty=d.y>1e-9?(B.b-p.y)/d.y:
+      d.y< -1e-9?(B.t-p.y)/d.y:Infinity;
+
+    if(Math.abs(tx-ty)<1e-6&&Number.isFinite(tx)){
+      test({t:tx,kind:'corner'});
+    }else{
+      test({t:tx,kind:'wall',n:{x:1,y:0}});
+      test({t:ty,kind:'wall',n:{x:0,y:1}});
+    }
+
+    for(let j=0;j<obs.length;j++){
+      let o=obs[j];
+      if(o.off)continue;
+
+      if(o.kind==='block'){
+        if(cf.ab)continue;
+        let h=rayBox(p,d,blockBounds(o,cf));
+        if(h&&!(j===last&&h.t<eps))
+          test({...h,kind:'block',j});
+        continue;
+      }
+
+      if(!['change','sword'].includes(o.kind))continue;
+      if(used.has(j))continue;
+      let t=rayCircle(p,d,o,o.r);
+      if(Math.hypot(p.x-o.x,p.y-o.y)<=o.r)t=0;
+      if(t!==null)test({t,kind:o.kind,j});
+    }
+
+    let q={x:p.x+d.x*best.t,y:p.y+d.y*best.t};
+    if(best.t>1e-7)segments.push({a:p,b:q,type});
+    remaining-=best.t;
+    if(best.kind==='end')break;
+
+    let event={kind:best.kind,p:q,j:best.j,type};
+    last=null;
+
+    if(best.kind==='change'){
+      used.add(best.j);
+      type=type==='R'?'P':'R';
+      changes++;
+    }else if(best.kind==='sword'){
+      used.add(best.j);
+      swords++;
+    }else{
+      if(best.kind==='corner'||(best.n.x&&best.n.y)){
+        d={x:-d.x,y:-d.y};
+      }else{
+        let k=2*dot(d,best.n);
+        d={x:d.x-k*best.n.x,y:d.y-k*best.n.y};
+      }
+      bounces++;
+      if(best.kind==='block')last=best.j;
+    }
+
+    events.push(event);
+    if(bounces>=cf.limit)break;
+    p={
+      x:clamp(q.x+d.x*eps,B.l,B.r),
+      y:clamp(q.y+d.y*eps,B.t,B.b)
+    };
+    remaining-=eps;
+  }
+
+  return {segments,events,swords,changes,bounces};
+}
+
+/* 画像認識用テンプレート */
+
+const bits=(s,n)=>{
+  let a=atob(s);
+  return Array.from(
+    {length:n},
+    (_,i)=>(a.charCodeAt(i>>3)>>(7-(i&7)))&1
+  );
+};
+
+const battleMask=bits(
+  "AAAAAAA8AffAPDYw4ZhgInhBCGA+SEEIfCJ4QQhgPsxBD3wAAAAAAA==",320
+);
+
+const digitRefs=[
+  {n:3,real:true,m:bits("f4f4/+4P4PAOD+D+D+D+AH4H4H/+f+f+",192)},
+  {n:1,real:true,m:bits("P8P8//B/B/AfAfAfAfAfAfAfAfAcAc",192)},
+  {n:1,real:false,m:bits("fw/w/w7wDwDwDwDwDwDwDwDwDw//////",192)},
+  {n:2,real:false,m:bits("f4/+//4/AfAfAfAeA8D4HwPgeA//////",192)},
+  {n:3,real:false,m:bits("Pwf+f+Q+AeAeA+H4H+A+AeAP4+/+/+Pw",192)},
+  {n:4,real:false,m:bits("A4D4D4D4H4G4O4c4c444//////A4A4A4",192)},
+  {n:5,real:false,m:bits("f+f+f+cAcAfwf8f+c+APAPAP4+/+/+Hw",192)},
+  {n:6,real:false,m:bits("D4P+f+fG8A94/+/++f8P8P8Peff+f+Dw",192)},
+  {n:2,real:true,m:bits("H4H4f+8P8P4HAfAff+f+fg4A4A//////",192)}
+];
+
+const ordinalRefs=[
+  {n:1,m:bits("AAAAAAAAAAAAABwAAAAH4ABgAD8ABwAAOHx8AAHH++AADn//AABx7PAAA4/DgAAcHxwAAOB8wAAHGecAACh/PAAAgfDAAAAAAAAAAAAAAA==",629)},
+  {n:2,m:bits("AAAAAAA4AAAwB/YAA8B/0AAeAx4AAPcA9/gf+Ac/4//Aef89zAeOO84AOHHccAODjuOAOJx3HAP+47/wHpUUjoAAAAAAAAAAAAAAAAAAAA==",629)},
+  {n:3,m:bits("AQAAAAA/gABwA/4AB4D/8AIcFwOAMeeAPP4/GAPH9/gQPjw5wID5484GAe4ccBwPcOOAAPuHHAAbjD/gA+Bg/wAAAAAAAAAAAAAAAAAAAA==",629)},
+  {n:4,m:bits("AAAAAAAAAAAAADgB4AADwM8AAB4OeAAB+PvcAA/P3/AA/n7/gAdx55wAc4444AOfMccAH/mOOAD/zjHAAChYigAAgYggAAAAAAAAAAAAAA==",629)},
+  {n:1,m:bits("AAAAAAAAAAAAAAcAAAAB+AAwAA/AA4AAHhgeAADz/fgABx/vgAA89jgAAcfhwAAPD44AADg+cAABzPOAAAQ8kgAAQPhgAAAAAAAAAAAAAA==",629)},
+  {n:2,m:bits("AAAAEAAQAACgA+AAAfA/gAAe8/4AAPuQ8AAPrAe/4PxAOf8f4APPOe8wPHHOOAHDjvHAHBx1jgDyo6wwABUUBID/GEOYAAAAAAAAAAAAAA==",629)},
+  {n:3,m:bits("AAAAAAAPgABwAP4wA8APeAAeAAPMwPAAHH4fgAHD8/wAHx494AB8488AAOcceAADOOCAAPnHlAABigAQAeBge4AAAAAAAAAAAAAAAAAAAA==",629)},
+  {n:4,m:bits("AA4AMAAAeAPAAAfBngAAPBzwAAP5//wAH8//4AD+ff+ADnHPPABnznngB/5xggAf84QQAAsWIIAAEBAEAAAAAAAAAAAAAAAAAAAAAAAAAA==",629)}
+];
+
+const crestRef=Array.from(atob(
+  "/sER/sEN/8MQ/cUct44UTDcBPikDflUJ8q8T/7sG/7wIn38XtpYW0K0erowgQCsEiX5gi3hVKRYAyaUe/dIZ/M8XGRECGw4AHREAHw8CgHpd+PbK176INyUKODEGX08LY08JqpJrkXhaPiwcf3Bc9/TG///H1bt5WUAYBwAAAQAAAAAA2rWCzK6BgW9R6t+3///N/fu/yaxrgVskVj0fgm9Qblw6gl0wYkUjeGZG59ab8+al+/Gow6VhnW41c08qw6d/69CdTywWOCANc2FE59GR2b1t6890wJtJqHs8ZEgeZ0snknBE2rOLqItqcGBE7uOv6teM17BetIU7qHc3c1MmZEUilG1HlnRFfl88XVA45+i+/vu85sJ6rns5mmUrakkeXEEejW1GLh0HJBUEOzIh5ea+/v/F3sJ4oXQujF4nQiYKHhAALh0HKi4wICMjLywg5OXB/Pe6xaBZlmMjakQcGBEKMkZPRV5mKjZBJiwwNjYo6+S86MyIoXIzb0shHBUHMURPbJascKK3KjhFERocSUk37tuswJVYb0keIhkILEJIaY+jb522bJy0S11tIzE3S0s107eGck8qHA4DIistXHmEcpusaZ6vap2v"
+),c=>c.charCodeAt(0));
+
+function readHUD(data,sw,sh){
+  const white=(x,y)=>{
+    let j=(y*sw+x)*4;
+    let r=data[j],g=data[j+1],b=data[j+2];
+    return Math.min(r,g,b)>155&&
+      Math.max(r,g,b)-Math.min(r,g,b)<70?1:0;
+  };
+
+  let matches=[];
+  for(let y=Math.floor(sw*1.23);y<sh-22;y++){
+    let hit=0,un=0;
+    for(let dy=0;dy<8;dy++){
+      for(let x=0;x<40;x++){
+        let v=white(x,y+dy);
+        let t=battleMask[dy*40+x];
+        hit+=v&t;un+=v|t;
+      }
+    }
+    matches.push({y,s:hit/Math.max(1,un)});
+  }
+
+  matches.sort((a,b)=>b.s-a.s);
+  let m=matches[0];
+  if(!m||m.s<.63)return null;
+  let other=matches.find(z=>Math.abs(z.y-m.y)>5);
+  if(other&&m.s-other.s<.12)return null;
+
+  let pts=[];
+  for(let y=m.y+9;y<=m.y+23;y++)
+    for(let x=13;x<=29;x++)
+      if(white(x,y))pts.push([x,y]);
+
+  if(pts.length<12)return {y:m.y,stage:null};
+
+  let l=Math.min(...pts.map(p=>p[0]));
+  let r=Math.max(...pts.map(p=>p[0]));
+  let t=Math.min(...pts.map(p=>p[1]));
+  let b=Math.max(...pts.map(p=>p[1]));
+
+  if(r-l>14||b-t>13||b-t<5)
+    return {y:m.y,stage:null};
+
+  let v=[];
+  for(let y=0;y<16;y++)
+    for(let x=0;x<12;x++)
+      v.push(white(
+        l+Math.min(r-l,Math.floor((x+.5)*(r-l+1)/12)),
+        t+Math.min(b-t,Math.floor((y+.5)*(b-t+1)/16))
+      ));
+
+  let scores=Array.from({length:6},
+    (_,i)=>({n:i+1,s:0,real:false}));
+
+  for(let ref of digitRefs){
+    let h=0,u=0;
+    for(let i=0;i<v.length;i++){
+      h+=v[i]&ref.m[i];
+      u+=v[i]|ref.m[i];
+    }
+    let s=h/Math.max(1,u);
+    if(s>scores[ref.n-1].s)
+      scores[ref.n-1]={n:ref.n,s,real:ref.real};
+  }
+  scores.sort((a,b)=>b.s-a.s);
+  let top=scores[0];
+
+  return {
+    y:m.y,
+    stage:top.s>=(top.real?.70:.78)&&
+      top.s-scores[1].s>=.10?String(top.n):null
+  };
+}
+
+function findActive(){
+  if(!hudInfo||!snapImage||!calibrated)return null;
+
+  let {data,sw,sh}=snapImage;
+  let scale=sw/W,slots=[];
+
+  for(let i=0;i<4;i++){
+    let best={err:Infinity};
+    for(let y=hudInfo.y-90;y<=hudInfo.y-63;y++){
+      for(let x=Math.round(60+i*67)-3;
+          x<=Math.round(60+i*67)+3;x++){
+        if(y<0||y+14>=sh)continue;
+        let err=0,j=0;
+        for(let dy=0;dy<14;dy++){
+          for(let dx=-5;dx<=5;dx++){
+            let p=((y+dy)*sw+x+dx)*4;
+            for(let k=0;k<3;k++)
+              err+=Math.abs(data[p+k]-crestRef[j++]);
+          }
+        }
+        err/=crestRef.length;
+        if(err<best.err)best={i:i+1,x,y,err};
+      }
+    }
+    slots.push(best);
+  }
+
+  let valid=slots.filter(z=>z.err<42)
+    .sort((a,b)=>a.y-b.y);
+
+  if(valid.length!==4||
+    valid[1].y-valid[0].y<3||
+    valid[1].y-valid[0].y>13||
+    valid[3].y-valid[1].y>3)return null;
+
+  let n=valid[0].i;
+  let mask=new Uint8Array(sw*sh);
+
+  for(let p=0;p<mask.length;p++){
+    let j=p*4,r=data[j],g=data[j+1],b=data[j+2];
+    mask[p]=r>120&&r>g*1.45&&r>b*1.35?1:0;
+  }
+
+  let candidates=[];
+  for(let ref of ordinalRefs.filter(r=>r.n===n)){
+    let count=ref.m.reduce((a,b)=>a+b,0);
+    if(count<25)continue;
+    let coords=[];
+
+    for(let j=0;j<ref.m.length;j++)
+      if(ref.m[j])
+        coords.push([j%37-18,Math.floor(j/37)-8]);
+
+    for(let y=Math.max(9,Math.round(field.y*scale));
+      y<Math.min(sh-28,Math.round((field.y+field.h)*scale));y++){
+      for(let x=18;x<sw-18;x++){
+        let h=0;
+        for(let [dx,dy] of coords)
+          h+=mask[(y+dy)*sw+x+dx];
+
+        if(h/count<.78)continue;
+        let u=count;
+        for(let j=0;j<ref.m.length;j++)
+          if(!ref.m[j])
+            u+=mask[(y+Math.floor(j/37)-8)*sw+x+j%37-18];
+        let s=h/u;
+        if(s>.64)candidates.push({x,y,s});
+      }
+    }
+  }
+
+  candidates.sort((a,b)=>b.s-a.s);
+  let a=candidates[0];
+  let b=a&&candidates.find(z=>Math.hypot(z.x-a.x,z.y-a.y)>8);
+
+  if(!a||a.s<.69||(b&&a.s-b.s<.09))return null;
+
+  let p={x:a.x/scale,y:(a.y+22)/scale};
+  if(p.x<field.x||p.x>field.x+field.w||
+    p.y<field.y||p.y>field.y+field.h)return null;
+
+  return {n,p,score:a.s};
+}
+
+function analyze(){
+  let sw=355,sh=Math.round(H/W*sw);
+  if(sh>sw*3.5||sh<sw*.9)
+    return '画像範囲を手動指定してください。';
+
+  let t=document.createElement('canvas');
+  t.width=sw;t.height=sh;
+  let g=t.getContext('2d',{willReadFrequently:true});
+  g.drawImage(img,0,0,sw,sh);
+
+  let data=g.getImageData(0,0,sw,sh).data;
+  snapImage={data,sw,sh};
+  hudInfo=readHUD(data,sw,sh);
+
+  let scale=W/sw;
+  calibrated=false;
+
+  if(hudInfo){
+    let y=(hudInfo.y-sw*(1091/707))*scale;
+    let h=W*876/710;
+    if(y>=-W*.05&&y+h<=H){
+      field={x:0,y:Math.max(0,y),w:W,h};
+      calibrated=true;
+    }
+
+    $('stage').value=hudInfo.stage||'';
+    let active=findActive();
+    if(active)origin=active.p;
+
+    return (hudInfo.stage?'BATTLE '+hudInfo.stage+' 推定':
+      'BATTLE手動選択')+' / '+
+      (active?active.n+'番手の位置を推定・要確認':
+      'キャラ中心を手動指定');
+  }
+
+  if(H/W>1.65){
+    field={x:0,y:H*.119,w:W,h:W*876/710};
+    return 'HUD認識失敗：ステージ・キャラ・範囲を確認してください。';
+  }
+  return 'ステージ・キャラを手動指定してください。';
+}
+
+/* 全6ステージの登録座標 */
+
+const presets={
+  1:{
+    w:707,b:1055,
+    blocks:[
+      [134,490,217,586],
+      [220,490,307,586,1],
+      [310,490,397,586,1],
+      [399,490,486,586,1],
+      [489,490,573,586],
+      [220,677,307,774,1],
+      [310,677,397,774,1],
+      [399,677,486,774,1]
+    ],
+    change:[[354,344],[285,632],[421,632],[52,884],[655,884]],
+    sword:[]
+  },
+  2:{
+    w:707,b:1055,
+    blocks:[
+      [40,370,120,465,1],
+      [585,370,669,465,1],
+      [267,833,351,929],
+      [355,833,439,929]
+    ],
+    change:[[0,302],[707,302],[354,419],[176,1060],[530,1060]],
+    sword:[]
+  },
+  3:{
+    w:750,b:914,
+    blocks:[],
+    change:[[586,196],[188,829]],
+    sword:[[187,228],[47,533],[703,522],[376,697],[562,802]]
+  },
+  4:{
+    w:750,b:922,
+    blocks:[
+      ...[-8,86,180,720,818].flatMap(
+        y=>[-10,84,178].map(x=>[x,y,x+88,y+99])
+      ),
+      [563,42,655,139,1],
+      [563,137,655,235,1],
+      [563,754,655,851,1],
+      [563,851,655,949,1]
+    ],
+    change:[[423,330],[575,505],[410,693]],
+    sword:[[609,302],[258,396],[704,501],[258,608],[609,702]]
+  },
+  5:{
+    w:750,b:921,
+    blocks:[],
+    change:[],
+    sword:[[504,143],[48,318],[281,423],[469,423],
+      [281,611],[469,611],[247,905]]
+  },
+  6:{
+    w:690,b:857,
+    blocks:[
+      ...[194,285].flatMap(
+        y=>[216,303,390].map(x=>[x,y,x+85,y+93,1])
+      ),
+      [303,391,389,485,1,1],
+      [303,793,389,887,1,1]
+    ],
+    change:[[283,136],[407,136],[87,312],[607,312],[228,833],[466,833]],
+    sword:[[88,169],[608,169],[97,516],[596,516],[346,612],[97,786],[596,786]]
+  }
+};
+
+function presetObjects(stage){
+  let p=presets[stage];
+  if(!p)return [];
+
+  let f=field.w/p.w;
+  let X=x=>field.x+x*f;
+  let Y=y=>field.y+field.h+(y-p.b)*f;
+
+  return [
+    ...p.blocks.map((a,i)=>({
+      kind:'block',
+      x:X((a[0]+a[2])/2),
+      y:Y((a[1]+a[3])/2),
+      w:(a[2]-a[0])*f,
+      h:(a[3]-a[1])*f,
+      r:0,
+      karakuri:!!a[4],
+      off:!!a[5],
+      baseOff:!!a[5],
+      uncertain:!!a[4],
+      presetId:'b'+i
+    })),
+    ...['change','sword'].flatMap(k=>
+      p[k].map((a,i)=>({
+        kind:k,
+        x:X(a[0]),y:Y(a[1]),
+        r:field.w*(k==='change'?.061:.058),
+        w:0,h:0,off:false,presetId:k+i
+      }))
+    )
+  ];
+}
+
+/* からくりブロックの状態認識 */
+
+function classifyBlock(o){
+  if(!snapImage||!img||!o.karakuri)return null;
+
+  let {data,sw,sh}=snapImage,scale=sw/W;
+  let red=0,brown=0,n=0;
+
+  for(let dy=-.32;dy<=-.04;dy+=.04){
+    for(let dx=-.22;dx<=.22;dx+=.04){
+      let x=Math.round((o.x+dx*o.w)*scale);
+      let y=Math.round((o.y+dy*o.h)*scale);
+      if(x<0||x>=sw||y<0||y>=sh)continue;
+
+      let j=(y*sw+x)*4;
+      let r=data[j],g=data[j+1],b=data[j+2];
+      n++;
+
+      if(r>65&&r<220&&r-g>12&&r-g<68&&
+        r-b>8&&Math.abs(g-b)<20)red++;
+
+      if(r>50&&r<165&&r-g>=0&&r-g<35&&
+        g-b>12&&g-b<55)brown++;
+    }
+  }
+
+  if(n<25)return null;
+  if(red/n>.55&&brown/n<.25)return false;
+  if(brown/n>.70&&red/n<.15)return true;
+  return null;
+}
+
+function inferBlocks(){
+  for(let o of objects){
+    if(!o.karakuri)continue;
+    let off=classifyBlock(o);
+    o.uncertain=off===null;
+    if(off!==null)o.off=off;
+  }
+}
+
+function layoutInfo(){
+  let a=objects.filter(o=>o.kind==='block');
+  return ' / ブロック '+a.filter(o=>!o.off).length+
+    '/'+a.length+'・状態要確認 '+a.filter(o=>o.uncertain).length;
+}
+
+function norm(o){
+  return {...o,
+    x:(o.x-field.x)/field.w,
+    y:(o.y-field.y)/field.h,
+    r:o.r/field.w,
+    w:o.w/field.w,
+    h:o.h/field.h
+  };
+}
+
+function denorm(o){
+  return {...o,
+    x:field.x+o.x*field.w,
+    y:field.y+o.y*field.h,
+    r:o.r*field.w,
+    w:o.w*field.w,
+    h:o.h*field.h
+  };
+}
+
+function key(){
+  return 'kaliyuga-layout-v12-stage-'+$('stage').value;
+}
+
+function loadLayout(force=false){
+  let a=null;
+  try{
+    if(!force)a=JSON.parse(localStorage.getItem(key())||'null');
+  }catch(e){}
+  objects=Array.isArray(a)?a.map(denorm):presetObjects($('stage').value);
+  inferBlocks();
+  renderObjects();
+  draw();
+}
+
+function status(s){$('status').textContent=s}
+
+function setMode(m){
+  mode=m;drag=null;preview=null;
+  document.querySelectorAll('[data-mode]').forEach(b=>
+    b.classList.toggle('active',b.dataset.mode===m));
+
+  $('instruction').textContent=({
+    aim:'キャラを押して発射方向と逆に引っ張る。',
+    origin:'手番キャラの中心をタップ。',
+    change:'撃種変化パネルの中心をタップ。',
+    sword:'剣パネルの中心をタップ。',
+    block:'ブロックの対角をドラッグ。',
+    toggle:'上下を切り替えるブロックをタップ。',
+    field:'戦闘範囲の左上から右下へドラッグ。'
+  })[m];
+  draw();
+}
+
+function renderObjects(){
+  let out=$('objects');
+  out.replaceChildren();
+
+  objects.forEach((o,i)=>{
+    let row=document.createElement('div');
+    row.className='obj';
+
+    let label=document.createElement('span');
+    label.style.color=colors[o.kind];
+    label.textContent=(i+1)+'. '+names[o.kind]+
+      (o.karakuri?(o.off?'（下降）':'（上昇）'):'')+
+      (o.uncertain?' ?':'');
+    row.append(label);
+
+    function input(k,lab){
+      let l=document.createElement('label');
+      l.textContent=lab;
+
+      let n=document.createElement('input');
+      n.type='number';n.min='.5';n.max='100';n.step='.5';
+      n.value=(o[k]/field.w*100).toFixed(1);
+      n.onchange=()=>{
+        o[k]=clamp(Number(n.value)||.5,.5,100)*field.w/100;
+        draw();
+      };
+      l.append(n);row.append(l);
+    }
+
+    if(o.kind==='block'){
+      input('w','幅%');input('h','高%');
+    }else input('r','半径%');
+
+    let toggle=document.createElement('button');
+    toggle.textContent=o.off?'有効':'無効';
+    toggle.onclick=()=>{
+      o.off=!o.off;o.uncertain=false;
+      renderObjects();draw();
+    };
+
+    let del=document.createElement('button');
+    del.textContent='削除';
+    del.onclick=()=>{
+      objects.splice(i,1);
+      renderObjects();draw();
+    };
+    row.append(toggle,del);
+    out.append(row);
+  });
+}
+
+/* 描画処理 */
+
+function draw(){
+  let u=W/480,cf=cfg();
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#172434';
+  ctx.fillRect(0,0,W,H);
+
+  if(img)ctx.drawImage(img,0,0,W,H);
+  else{
+    ctx.strokeStyle='#263a4d';
+    ctx.lineWidth=u;
+    for(let x=0;x<W;x+=40*u){
+      ctx.beginPath();ctx.moveTo(x,0);
+      ctx.lineTo(x,H);ctx.stroke();
+    }
+    for(let y=0;y<H;y+=40*u){
+      ctx.beginPath();ctx.moveTo(0,y);
+      ctx.lineTo(W,y);ctx.stroke();
+    }
+  }
+
+  let B=cf.bounds;
+  ctx.save();
+
+  if($('showBounds').checked){
+    ctx.setLineDash([6*u,5*u]);
+    ctx.lineWidth=1.5*u;
+    ctx.strokeStyle='#91c2e5';
+    ctx.strokeRect(B.l,B.t,B.r-B.l,B.b-B.t);
+    ctx.setLineDash([]);
+  }
+
+  ctx.font=`bold ${12*u}px system-ui`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+
+  objects.forEach((o,i)=>{
+    if(o.off&&!o.karakuri)return;
+
+    ctx.strokeStyle=o.uncertain?'#f9a653':
+      o.off?'#7b8e9b':colors[o.kind];
+    ctx.fillStyle=o.off?'#00000010':colors[o.kind]+'26';
+    ctx.lineWidth=2*u;
+    ctx.beginPath();
+
+    if(o.kind==='block')
+      ctx.rect(o.x-o.w/2,o.y-o.h/2,o.w,o.h);
+    else ctx.arc(o.x,o.y,o.r,0,Math.PI*2);
+
+    ctx.fill();ctx.stroke();
+
+    if(o.kind==='block'&&!o.off&&!cf.ab&&$('showBounds').checked){
+      let b=blockBounds(o,cf);
+      ctx.save();
+      ctx.setLineDash([5*u,4*u]);
+      ctx.strokeStyle='#ffd36b';
+      ctx.lineWidth=1.5*u;
+      ctx.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);
+      ctx.restore();
+    }
+
+    let txt=(i+1)+(o.kind==='change'?'↔':
+      o.kind==='sword'?'剣':
+      o.karakuri?(o.off?'↓':'↑')+(o.uncertain?'?':''):'');
+    ctx.fillStyle='#fff';
+    ctx.strokeStyle='#08131c';
+    ctx.lineWidth=3*u;
+    ctx.strokeText(txt,o.x,o.y);
+    ctx.fillText(txt,o.x,o.y);
+  });
+
+  let shot=aim&&unit(aim);
+  let result=origin&&shot?simulate(origin,shot,objects,cf):null;
+
+  if(result){
+    for(let s of result.segments){
+      ctx.beginPath();
+      ctx.moveTo(s.a.x,s.a.y);
+      ctx.lineTo(s.b.x,s.b.y);
+      ctx.strokeStyle='#092030';
+      ctx.lineWidth=5*u;ctx.stroke();
+      ctx.strokeStyle=s.type==='R'?'#5edbff':'#ffcd67';
+      ctx.lineWidth=2.8*u;ctx.stroke();
+    }
+
+    let k=0;
+    for(let e of result.events){
+      if(!['change','sword'].includes(e.kind))continue;
+      ctx.fillStyle=colors[e.kind];
+      ctx.beginPath();
+      ctx.arc(e.p.x,e.p.y,7*u,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle='#102033';
+      ctx.font=`bold ${9*u}px system-ui`;
+      ctx.fillText(String(++k),e.p.x,e.p.y);
+    }
+
+    $('angle').textContent=
+      ((Math.atan2(-shot.y,shot.x)*180/Math.PI+360)%360).toFixed(1)+'°';
+    $('swords').textContent=result.swords+'枚';
+    $('changes').textContent=result.changes+'回';
+  }else{
+    for(let id of ['angle','swords','changes'])$(id).textContent='—';
+  }
+
+  if(origin){
+    ctx.strokeStyle='#fff';
+    ctx.lineWidth=2*u;
+    ctx.beginPath();
+    ctx.arc(origin.x,origin.y,cf.radius,0,Math.PI*2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(origin.x-6*u,origin.y);
+    ctx.lineTo(origin.x+6*u,origin.y);
+    ctx.moveTo(origin.x,origin.y-6*u);
+    ctx.lineTo(origin.x,origin.y+6*u);
+    ctx.stroke();
+  }
+
+  if(preview&&drag){
+    let p=drag.p,q=preview;
+    ctx.strokeStyle='#e8f6ff';
+    ctx.setLineDash([5*u,4*u]);
+    ctx.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y);
+  }
+
+  ctx.restore();
+
+  $('hint').textContent=hints[Number($('stage').value)-1]||
+    'BATTLEを選択してください。';
+  $('warning').textContent='近似軌道：敵反射なし / 橙枠は要確認';
+}
+
+/* タッチ・マウス操作 */
+
+function pos(e){
+  let b=cv.getBoundingClientRect();
+  return {
+    x:clamp((e.clientX-b.left)*W/b.width,0,W),
+    y:clamp((e.clientY-b.top)*H/b.height,0,H)
+  };
+}
+
+cv.addEventListener('pointerdown',e=>{
+  e.preventDefault();
+  let p=pos(e);
+  cv.setPointerCapture(e.pointerId);
+
+  if(mode==='aim'){
+    if(!origin||Math.hypot(p.x-origin.x,p.y-origin.y)>field.w*.10)
+      origin=p;
+    drag={p,mode};aim=null;draw();
+  }else if(mode==='block'||mode==='field'){
+    drag={p,mode};preview=p;draw();
+  }else if(mode==='origin'){
+    origin=p;aim=null;setMode('aim');
+  }else if(mode==='toggle'){
+    let candidates=objects.filter(o=>
+      o.kind==='block'&&
+      Math.abs(p.x-o.x)<=o.w/2+field.w*.015&&
+      Math.abs(p.y-o.y)<=o.h/2+field.w*.015
+    ).sort((a,b)=>
+      Math.hypot(p.x-a.x,p.y-a.y)-Math.hypot(p.x-b.x,p.y-b.y));
+
+    if(candidates.length){
+      let o=candidates[0];
+      o.off=!o.off;o.uncertain=false;
+      renderObjects();draw();
+    }
+  }else{
+    objects.push({
+      kind:mode,x:p.x,y:p.y,
+      r:field.w*.048,w:0,h:0,off:false
+    });
+    renderObjects();draw();
+  }
+});
+
+cv.addEventListener('pointermove',e=>{
+  if(!drag)return;
+  let p=pos(e);
+  if(drag.mode==='aim'){
+    let d={x:drag.p.x-p.x,y:drag.p.y-p.y};
+    if(Math.hypot(d.x,d.y)>W*.006)aim=d;
+  }else preview=p;
+  draw();
+});
+
+cv.addEventListener('pointerup',e=>{
+  if(!drag)return;
+  let p=drag.p,q=pos(e),m=drag.mode;
+  drag=null;preview=null;
+
+  if(m==='field'||m==='block'){
+    let w=Math.abs(q.x-p.x),h=Math.abs(q.y-p.y);
+    if(w>W*.015&&h>W*.015){
+      if(m==='field'){
+        let old=objects.map(norm);
+        field={x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w,h};
+        objects=old.map(denorm);
+        inferBlocks();
+        status('戦闘範囲を手動補正しました。');
+      }else{
+        objects.push({
+          kind:'block',
+          x:(p.x+q.x)/2,y:(p.y+q.y)/2,
+          w,h,r:0,off:false
+        });
+      }
+      renderObjects();
+    }
+    if(m==='field')setMode('aim');
+  }
+  draw();
+});
+
+cv.addEventListener('pointercancel',()=>{
+  drag=null;preview=null;draw();
+});
+
+function size(w,h){
+  W=w;H=h;
+  cv.width=w;cv.height=h;
+  field={x:0,y:0,w,h};
+  origin=null;aim=null;objects=[];
+}
+
+/* スクショの読み込み */
+
+$('file').onchange=()=>{
+  let f=$('file').files[0];
+  if(!f)return;
+
+  let url=URL.createObjectURL(f);
+  let im=new Image();
+
+  im.onload=()=>{
+    let w=Math.min(1000,im.naturalWidth);
+    let h=Math.round(im.naturalHeight*w/im.naturalWidth);
+    size(w,h);
+
+    img=im;demo=false;
+    $('stage').value='';
+    snapImage=null;hudInfo=null;
+    try{status(analyze())}
+    catch(err){
+      status('自動認識できません。手動指定してください。');
+      console.warn(err);
+    }
+
+    loadLayout();
+    status($('status').textContent+layoutInfo());
+    setMode(origin?'aim':'origin');
+    URL.revokeObjectURL(url);
+  };
+
+  im.onerror=()=>{
+    status('画像を読み込めませんでした。');
+    URL.revokeObjectURL(url);
+  };
+
+  im.src=url;
+  $('file').value='';
+};
+
+/* ボタン設定 */
+
+$('demo').onclick=()=>{
+  $('stage').value='1';
+  img=null;snapImage=null;demo=true;
+  size(480,650);
+  origin={x:220,y:560};
+  objects=[
+    {kind:'change',x:220,y:390,r:27},
+    {kind:'sword',x:220,y:310,r:24},
+    {kind:'block',x:350,y:350,w:70,h:90,r:0}
+  ];
+  status('練習用の架空配置');
+  renderObjects();setMode('aim');
+};
+
+$('stage').onchange=()=>{
+  loadLayout();
+  status('BATTLE '+$('stage').value+' を選択'+layoutInfo());
+};
+
+$('character').onchange=()=>{
+  if($('character').value!=='other')
+    $('ab').checked=$('character').value==='rover';
+  draw();
+};
+
+$('saveLayout').onclick=()=>{
+  if(demo||!$('stage').value){
+    status('実スクショとBATTLE番号を指定してください。');
+    return;
+  }
+  try{
+    localStorage.setItem(key(),JSON.stringify(objects.map(norm)));
+    status('ステージ配置を保存しました。');
+  }catch(e){status('保存できませんでした。')}
+};
+
+$('loadLayout').onclick=()=>{
+  loadLayout();status('配置を復元'+layoutInfo());
+};
+
+$('preset').onclick=()=>{
+  loadLayout(true);status('標準配置を復元'+layoutInfo());
+};
+
+$('phase').onclick=()=>{
+  for(let o of objects){
+    if(o.karakuri){o.off=!o.off;o.uncertain=false}
+  }
+  renderObjects();draw();
+  status('からくり状態を一括反転'+layoutInfo());
+};
+
+$('clearLayout').onclick=()=>{
+  objects=[];renderObjects();draw();
+};
+
+$('undo').onclick=()=>{
+  objects.pop();renderObjects();draw();
+};
+
+$('clearAim').onclick=()=>{
+  aim=null;draw();
+};
+
+$('saveImg').onclick=()=>{
+  let a=document.createElement('a');
+  a.href=cv.toDataURL('image/png');
+  a.download='kaliyuga-guide.png';a.click();
+};
+
+$('resetSettings').onclick=()=>{
+  for(let k in defaults)$(k).value=defaults[k];
+  draw();
+};
+
+document.querySelectorAll('[data-mode]').forEach(b=>
+  b.onclick=()=>setMode(b.dataset.mode));
+
+for(let id of [...Object.keys(defaults),'ab','initial','showBounds'])
+  $(id).oninput=draw;
+
+$('demo').click();
+</script>
+</body>
+</html>
