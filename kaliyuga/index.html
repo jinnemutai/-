@@ -1,6 +1,14 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>カリ・ユガの星墓 軌道ガイド V1.4</title><style>
-:root{color-scheme:dark;--bg:#0b111b;--panel:#151f2d;--line:#324353;--muted:#a4b6c5;--accent:#67e8b3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f1f6;font:14px/1.55 system-ui,sans-serif}main{max-width:650px;margin:auto;padding:12px 10px 35px}header{margin:0 0 10px}h1{font-size:19px;margin:0}small,.muted{color:var(--muted);font-size:12px}button,select,input{font:inherit;color:inherit;background:#223244;border:1px solid #3b5063;border-radius:8px;padding:8px;min-height:38px}button,select,label.upload{cursor:pointer}button.active{background:#1e604e;border-color:#67e8b3}button.primary,.upload{background:#166449;border:1px solid #4bd6a0;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700}button:disabled{opacity:.4}.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.grow{flex:1}#file{display:none}canvas{display:block;width:100%;height:auto;touch-action:none;background:#172434;border-radius:8px}#board{position:relative}.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.readouts div{background:#1b2a39;padding:7px;border-radius:7px;font-size:12px}.readouts strong{display:block;font-size:19px}#status{color:#a7e5ce}#warning{color:#f9ca87}details summary{cursor:pointer;font-weight:600}fieldset{border:0;padding:0;margin:8px 0}input[type=number]{width:76px}input[type=checkbox]{min-height:auto}label{display:inline-flex;gap:5px;align-items:center}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.r{color:#5edbff}.p{color:#ffcd67}.g{color:#f992a0}.s{color:#a4ed93}#objects{display:grid;gap:6px;margin-top:8px}.obj{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.obj button{padding:4px 7px;min-height:30px}.obj input[type=number]{width:65px;min-height:30px;padding:3px}.obj .name{flex:1;min-width:80px}a{color:#a1d8ff}.hide{display:none}</style></head><body><main>
-<header><h1>カリ・ユガの星墓 軌道ガイド V1.4</h1><small>第7階層 / 全6面の配置プリセット / ブロック自動認識（試作）</small></header>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>カリ・ユガの星墓 軌道ガイド V1.5</title><style>
+:root{color-scheme:dark;--bg:#0b111b;--panel:#151f2d;--line:#324353;--muted:#a4b6c5;--accent:#67e8b3}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#e9f1f6;font:14px/1.55 system-ui,sans-serif}main{max-width:650px;margin:auto;padding:12px 10px 35px}header{margin:0 0 10px}h1{font-size:19px;margin:0}small,.muted{color:var(--muted);font-size:12px}button,select,input{font:inherit;color:inherit;background:#223244;border:1px solid #3b5063;border-radius:8px;padding:8px;min-height:38px}button,select,label.upload{cursor:pointer}button.active{background:#1e604e;border-color:#67e8b3}button.primary,.upload{background:#166449;border:1px solid #4bd6a0;color:#fff;border-radius:8px;padding:9px 12px;font-weight:700}button:disabled{opacity:.4}.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}.grow{flex:1}#file{display:none}canvas{display:block;width:100%;height:auto;touch-action:none;background:#172434;border-radius:8px}#board{position:relative}.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.readouts div{background:#1b2a39;padding:7px;border-radius:7px;font-size:12px}.readouts strong{display:block;font-size:19px}#status{color:#a7e5ce}#warning{color:#f9ca87}details summary{cursor:pointer;font-weight:600}fieldset{border:0;padding:0;margin:8px 0}input[type=number]{width:76px}input[type=checkbox]{min-height:auto}label{display:inline-flex;gap:5px;align-items:center}.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}.r{color:#5edbff}.p{color:#ffcd67}.g{color:#f992a0}.s{color:#a4ed93}#objects{display:grid;gap:6px;margin-top:8px}.obj{display:flex;gap:5px;align-items:center;flex-wrap:wrap}.obj button{padding:4px 7px;min-height:30px}.obj input[type=number]{width:65px;min-height:30px;padding:3px}.obj .name{flex:1;min-width:80px}a{color:#a1d8ff}.hide{display:none}
+/* 共通 UI */
+:root{color-scheme:dark;--bg:#0b111b;--panel:#151f2d;--line:#324353;--muted:#a4b6c5;--accent:#67e8b3}
+[hidden]{display:none!important}body{background:var(--bg);color:#e9f1f6;font:14px/1.5 system-ui,sans-serif}main{max-width:680px;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));margin:auto}header{margin:0 0 10px}h1{font-size:20px;line-height:1.35;margin:0 0 3px}small,.muted{color:var(--muted);font-size:12px}.layout{display:block}.board,.controls{width:100%}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px;margin:0 0 8px}.bar{display:flex;gap:6px;align-items:center;flex-wrap:wrap}button,.upload,select,input[type=number]{font:inherit;min-height:40px;background:#223244;border:1px solid #3b5063;color:#e9f1f6;border-radius:8px;padding:7px 10px;touch-action:manipulation}button,.upload,#uHome,summary{cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:disabled{opacity:.4;cursor:default}button.active,.upload,button.uPrimary{background:#166449;border-color:#4bd6a0;color:#fff;font-weight:700}button.uDelete{color:#ffb4b4;border-color:#77434b}select{width:auto;max-width:100%}input[type=range]{accent-color:#67e8b3;touch-action:pan-y}#file{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none;min-height:0;padding:0}#uHome{display:inline-flex;align-items:center;min-height:40px;background:#223244;border:1px solid #3b5063;color:#e9f1f6;text-decoration:none;border-radius:8px;padding:7px 12px;font-weight:600}#uNav{margin:0 0 9px;display:flex;align-items:center;justify-content:space-between;gap:8px}#uVersion{font-size:12px;color:var(--muted)}#uUpload .bar{flex-wrap:wrap}#uUpload .upload{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;text-align:center}#uPhotoInfo{display:block;margin:6px 0 0;overflow-wrap:anywhere}#uPhotoHelp{color:var(--muted);font-size:11px;margin-top:4px}#uUpload button{flex:none}#uToolbar .bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}#uToolbar button{min-width:0;white-space:normal;line-height:1.3}#uToolbar #uSpecial{margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px}#uToolbar #uSpecial button{flex:1;min-width:86px}#uToolbar #uSpecial[hidden]{display:none}#uToolbar #uHelp{display:block;margin:5px 0 0}#uToolbar .uAdvanced{grid-column:1/-1}#uBoard{width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;position:relative;background:#101824;border-radius:9px}#uBoard #c{display:block;flex:none;max-width:none;max-height:none;object-fit:fill;width:100%;height:auto;border-radius:0;touch-action:none}#uEmpty{text-align:center;border:1px dashed #43576b;border-radius:10px;color:var(--muted);padding:28px 12px;margin:8px 0;font-size:13px}#uEditor{border:1px solid #3c8e80;background:#142b30;border-radius:10px;padding:10px;margin:8px 0}#uEditor h2{font-size:15px;color:#b8f5dd;margin:0 0 5px}#uEditor .uEditorRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#uEditor #uMag{width:min(47%,190px);height:auto;aspect-ratio:1;flex:none;border:1px solid #5da999;border-radius:8px;touch-action:none;background:#101824}#uPad{display:grid;grid-template-columns:repeat(3,42px);gap:4px;justify-content:center;touch-action:manipulation;user-select:none;-webkit-user-select:none}#uPad button{font-size:20px;min-height:42px;padding:0;touch-action:manipulation}#uEditor .uOpts{display:flex;flex-wrap:wrap;gap:8px;margin:7px 0;align-items:center}#uEditor .uOpts label{display:inline-flex;align-items:center;gap:5px}#uEditor select{min-height:34px;padding:4px 7px}#uEditor .uActions{display:flex;gap:6px;margin-top:8px}#uEditor .uActions button{flex:1}#uEditor #uXY{display:block;text-align:center;margin:4px 0}#uEditor p{margin:4px 0;font-size:12px}#uStagePanel{margin-bottom:8px}#uStagePanel select{max-width:100%}#presetbar{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-items:center}#presetbar select{width:100%}#quickBar{display:none}#quickHelp{font-size:12px;margin:5px 0}#status{min-height:0;color:#a7e5ce;font-size:12px;margin:4px 0}#quickResult{color:#ffdf87;font-size:13px;margin:4px 0}#uAdvanced summary,details summary{cursor:pointer;font-weight:600}#uAdvanced .panel{margin-top:6px}#uControls .panel{margin-top:8px}#uOriginalModes{display:none!important}#uOriginalModes button{display:none!important}#uResult .legend{margin:5px 0}#uResult .quick .bar{display:flex;flex-wrap:wrap;gap:5px}#uResult .quick button{flex:1;min-width:42px}#uResult .readouts{grid-template-columns:repeat(4,minmax(0,1fr))}#uResult .readouts strong{font-size:17px}#uResult .readouts div{padding:5px;font-size:11px}#uBlockState{display:block;color:#ffdf87;font-size:12px;margin:4px 0}#uBlockControls .bar{margin-top:6px}#uBlockControls button{flex:1}#uSpecial .active{background:#166449;border-color:#4bd6a0}#uToolbar .active{background:#166449;border-color:#4bd6a0}#uToolbar #uFine.active{background:#166449}#uStagePanel #hint{display:block}#uEditor .uActions button,#uPad button{touch-action:manipulation}
+</style></head><body><main>
+<nav aria-label="ホームへの移動" style="margin:0 0 10px;display:flex;justify-content:flex-start;">
+  <a href="https://jinnemutai.github.io/-/home/" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 15px;border:1px solid #527b96;border-radius:10px;background:#203244;color:#e8f3ff;font-size:14px;font-weight:600;text-decoration:none;">← ホームへ戻る</a>
+</nav>
+
+<header><h1>カリ・ユガの星墓 軌道ガイド V1.5</h1><small>第7階層 / 全6面の配置プリセット / ブロック自動認識（試作）</small></header>
 <div class="panel bar"><label class="upload grow" for="file">📷 スクショを読み込む</label><input id="file" type="file" accept="image/*"><button id="demo">練習</button></div>
 <div class="panel"><div class="bar"><label>BATTLE <select id="stage"><option value="">選択</option><option selected>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label><select id="character"><option value="rover">ロヴァー（ABあり）</option><option value="aramis">アラミス（ABなし）</option><option value="other">その他（手動設定）</option></select><label><input type="checkbox" id="ab" checked>AB</label><label>開始 <select id="initial"><option value="R">反射</option><option value="P">貫通</option></select></label></div><div id="status" aria-live="polite"></div><small id="hint"></small></div>
 <div class="panel"><div class="bar" id="modes"><button data-mode="aim" class="active">引っ張る</button><button data-mode="origin">キャラ指定</button><button data-mode="toggle">ブロック切替</button><button data-mode="change">撃種＋</button><button data-mode="sword">剣＋</button><button data-mode="block">ブロック＋</button><button data-mode="field">範囲補正</button></div><small id="instruction">画像内の好きな場所から発射方向と逆に引っ張る。</small></div>
@@ -74,7 +82,7 @@ function key(){return 'kaliyuga-layout-v12-stage-'+$('stage').value}function loa
 function status(s){$('status').textContent=s}function setMode(m){mode=m;drag=null;preview=null;document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));$('instruction').textContent=({aim:'画像内の好きな場所から発射方向と逆に引っ張る。キャラ中心は固定。',origin:'手番キャラの中心をタップ。',enemy:'敵の中心をタップ。',guard:'ディレクションガードを持つ敵の中心をタップ。',change:'撃種変化パネルの中心をタップ。',sword:'剣パネルの中心をタップ。',block:'ブロックの対角をドラッグ。',toggle:'上下を切り替えるブロックをタップ。',field:'戦闘範囲の左上から右下へドラッグ。'})[m];draw()}
 function renderObjects(){let out=$('objects');out.replaceChildren();objects.forEach((o,i)=>{let row=document.createElement('div');row.className='obj';let label=document.createElement('span');label.className='name';label.style.color=colors[o.kind];label.textContent=(i+1)+'. '+names[o.kind]+(o.karakuri?(o.off?'（下降）':'（上昇）')+(o.uncertain?' ?':''):'');row.append(label);function input(k,lab){let l=document.createElement('label');l.textContent=lab;let n=document.createElement('input');n.type='number';n.min='.5';n.max='100';n.step='.5';n.value=(o[k]/field.w*100).toFixed(1);n.onchange=()=>{o[k]=clamp(Number(n.value)||.5,.5,100)*field.w/100;draw()};l.append(n);row.append(l)}if(o.kind==='block'){input('w','幅%');input('h','高%')}else input('r','半径%');let toggle=document.createElement('button');toggle.textContent=o.off?'復活/有効':'無効';toggle.onclick=()=>{o.off=!o.off;o.uncertain=false;renderObjects();draw()};let del=document.createElement('button');del.textContent='削除';del.onclick=()=>{objects.splice(i,1);renderObjects();draw()};row.append(toggle,del);out.append(row)});}
 function draw(){let u=W/480,cf=cfg();ctx.clearRect(0,0,W,H);ctx.fillStyle='#172434';ctx.fillRect(0,0,W,H);if(img)ctx.drawImage(img,0,0,W,H);else{ctx.strokeStyle='#263a4d';ctx.lineWidth=u;for(let x=0;x<W;x+=40*u){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=40*u){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}}
- const B=cf.bounds;ctx.save();if($('showBounds').checked){ctx.setLineDash([6*u,5*u]);ctx.lineWidth=1.5*u;ctx.strokeStyle='#91c2e5';ctx.strokeRect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.setLineDash([])}ctx.font=`bold ${12*u}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';let shot=aim&&unit(aim);objects.forEach((o,i)=>{if(o.off&&!o.karakuri)return;ctx.strokeStyle=o.uncertain?'#f9a653':o.off?'#7b8e9b':colors[o.kind];ctx.fillStyle=o.off?'#00000010':colors[o.kind]+'26';ctx.lineWidth=2*u;ctx.beginPath();if(o.kind==='block')ctx.rect(o.x-o.w/2,o.y-o.h/2,o.w,o.h);else ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.stroke();if(o.kind==='block'&&!o.off&&!cf.ab&&$('showBounds').checked){let b=blockBounds(o,cf);ctx.save();ctx.setLineDash([5*u,4*u]);ctx.strokeStyle='#ffd36b';ctx.lineWidth=1.5*u;ctx.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);ctx.restore()}if(o.kind==='guard'&&shot){let a=Math.atan2(shot.y,shot.x),h=cf.guardAngle*Math.PI/360;ctx.beginPath();ctx.arc(o.x,o.y,o.r+cf.radius,a-h,a+h);ctx.strokeStyle='#ff536e';ctx.lineWidth=4*u;ctx.stroke()}ctx.fillStyle='#fff';ctx.strokeStyle='#08131c';ctx.lineWidth=3*u;let txt=(i+1)+(o.kind==='change'?'↔':o.kind==='sword'?'剣':o.karakuri?(o.off?'↓':'↑')+(o.uncertain?'?':''):'');ctx.strokeText(txt,o.x,o.y);ctx.fillText(txt,o.x,o.y)});
+ const B=cf.bounds;ctx.save();if($('showBounds').checked){ctx.setLineDash([6*u,5*u]);ctx.lineWidth=1.5*u;ctx.strokeStyle='#91c2e5';ctx.strokeRect(B.l,B.t,B.r-B.l,B.b-B.t);ctx.setLineDash([])}ctx.font=`bold ${12*u}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';let shot=aim&&unit(aim);objects.forEach((o,i)=>{if(o.off&&!o.karakuri)return;ctx.strokeStyle=o.uncertain?'#f9a653':o.off?'#7b8e9b':o.kind==='block'?'#ff7888':colors[o.kind];ctx.fillStyle=o.off?'#00000010':colors[o.kind]+'26';ctx.lineWidth=2*u;ctx.beginPath();if(o.kind==='block')ctx.rect(o.x-o.w/2,o.y-o.h/2,o.w,o.h);else ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fill();ctx.stroke();if(o.kind==='block'&&!o.off&&!cf.ab&&$('showBounds').checked){let b=blockBounds(o,cf);ctx.save();ctx.setLineDash([5*u,4*u]);ctx.strokeStyle='#ffd36b';ctx.lineWidth=1.5*u;ctx.strokeRect(b.l,b.t,b.r-b.l,b.b-b.t);ctx.restore()}if(o.kind==='guard'&&shot){let a=Math.atan2(shot.y,shot.x),h=cf.guardAngle*Math.PI/360;ctx.beginPath();ctx.arc(o.x,o.y,o.r+cf.radius,a-h,a+h);ctx.strokeStyle='#ff536e';ctx.lineWidth=4*u;ctx.stroke()}ctx.fillStyle='#fff';ctx.strokeStyle='#08131c';ctx.lineWidth=3*u;let txt=(i+1)+(o.kind==='change'?'↔':o.kind==='sword'?'剣':o.karakuri?(o.off?'↓':'↑')+(o.uncertain?'?':''):'');ctx.strokeText(txt,o.x,o.y);ctx.fillText(txt,o.x,o.y)});
  let result=origin&&shot?simulate(origin,shot,objects,cf):null;if(result){for(let s of result.segments){ctx.beginPath();ctx.moveTo(s.a.x,s.a.y);ctx.lineTo(s.b.x,s.b.y);ctx.strokeStyle='#092030';ctx.lineWidth=5*u;ctx.stroke();ctx.strokeStyle=s.type==='R'?'#5edbff':'#ffcd67';ctx.lineWidth=2.8*u;ctx.stroke()}let k=0;for(let e of result.events){if(!['enemy','change','sword'].includes(e.kind))continue;ctx.fillStyle=e.kind==='enemy'?(e.guarded?'#ff6075':'#74efad'):colors[e.kind];ctx.beginPath();ctx.arc(e.p.x,e.p.y,7*u,0,Math.PI*2);ctx.fill();ctx.fillStyle='#102033';ctx.font=`bold ${9*u}px system-ui`;ctx.fillText(String(++k),e.p.x,e.p.y)}$('angle').textContent=((Math.atan2(-shot.y,shot.x)*180/Math.PI+360)%360).toFixed(1)+'°';$('swords').textContent=result.swords+'枚';$('changes').textContent=result.changes+'回';$('actualBounce').textContent=result.bounces+'回';$('hits').textContent=result.events.filter(e=>e.kind==='enemy').map(e=>`敵${e.j+1} ${e.guarded?'ガード':'接触'}（剣${e.swords}）`).join(' → ')||'敵・ビットンの接触判定なし';}else{for(let id of ['angle','swords','changes','actualBounce'])$(id).textContent='—';$('hits').textContent=''}
  if(origin){ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.beginPath();ctx.arc(origin.x,origin.y,cf.radius,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(origin.x-6*u,origin.y);ctx.lineTo(origin.x+6*u,origin.y);ctx.moveTo(origin.x,origin.y-6*u);ctx.lineTo(origin.x,origin.y+6*u);ctx.stroke()}
  if(preview&&drag){let p=drag.p,q=preview;ctx.strokeStyle='#e8f6ff';ctx.setLineDash([5*u,4*u]);ctx.strokeRect(p.x,p.y,q.x-p.x,q.y-p.y)}ctx.restore();$('hint').textContent=hints[Number($('stage').value)-1]||'BATTLEを手動選択してください。';$('warning').textContent=objects.filter(o=>!o.off).length?'近似軌道：敵反射なし / 橙枠は要確認。':'配置なし：壁だけの軌道を表示。';}
@@ -84,112 +92,113 @@ function moveAim(e){if(!drag||drag.mode!=='aim'||drag.id!==e.pointerId)return;le
 function end(e){if(!drag)return;if(drag.mode==='aim')moveAim(e);let p=drag.p,q=pos(e),m=drag.mode;drag=null;preview=null;if(m==='field'||m==='block'){let w=Math.abs(q.x-p.x),h=Math.abs(q.y-p.y);if(w>W*.015&&h>W*.015){if(m==='field'){let old=objects.map(norm);field={x:Math.min(p.x,q.x),y:Math.min(p.y,q.y),w,h};objects=old.map(denorm);status('戦闘範囲を手動補正しました。')}else objects.push({kind:'block',x:(p.x+q.x)/2,y:(p.y+q.y)/2,w,h,r:0,off:false});renderObjects()}if(m==='field'){inferBlocks();renderObjects();setMode('aim')}}draw()}
 cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',()=>{if(drag&&drag.mode==='aim')aim=drag.old;drag=null;preview=null;draw()});
 function size(w,h){W=w;H=h;cv.width=w;cv.height=h;field={x:0,y:0,w,h};origin=null;aim=null;objects=[]}
-$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;let url=URL.createObjectURL(f),im=new Image();im.onload=()=>{let w=Math.min(1000,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth);size(w,h);img=im;demo=false;$('stage').value='';snapImage=null;hudInfo=null;try{status(analyze())}catch(err){status('自動認識できません。手動指定してください。');console.warn(err)}loadLayout();status($('status').textContent+layoutInfo());setMode(origin?'aim':'origin');URL.revokeObjectURL(url)};im.onerror=()=>{status('画像を読み込めませんでした。');URL.revokeObjectURL(url)};im.src=url;$('file').value=''};
-$('demo').onclick=()=>{$('stage').value='1';img=null;snapImage=null;demo=true;size(480,650);origin={x:220,y:560};objects=[{kind:'change',x:220,y:390,r:27},{kind:'sword',x:220,y:310,r:24},{kind:'block',x:350,y:350,w:70,h:90,r:0}];status('練習用の架空配置（実際のステージではありません）');renderObjects();setMode('aim')};
+let loadId=0;function loadScreenshot(f){if(!f)return;let id=++loadId;let url=URL.createObjectURL(f),im=new Image();im.onload=()=>{if(id!==loadId){URL.revokeObjectURL(url);return}let w=Math.min(1000,im.naturalWidth),h=Math.round(im.naturalHeight*w/im.naturalWidth);size(w,h);img=im;demo=false;$('stage').value='';snapImage=null;hudInfo=null;try{status(analyze())}catch(err){status('自動認識できません。手動指定してください。');console.warn(err)}loadLayout();status($('status').textContent+layoutInfo());setMode(origin?'aim':'origin');URL.revokeObjectURL(url)};im.onerror=()=>{if(id===loadId){status('画像を読み込めませんでした。');window.guideLoadFailed?.();}URL.revokeObjectURL(url)};im.src=url} $('file').onchange=()=>{let f=$('file').files[0];$('file').value='';loadScreenshot(f)};
+$('demo').onclick=()=>{++loadId;$('stage').value='1';img=null;snapImage=null;hudInfo=null;calibrated=false;demo=true;size(480,650);origin={x:220,y:560};objects=[{kind:'change',x:220,y:390,r:27},{kind:'sword',x:220,y:310,r:24},{kind:'block',x:350,y:350,w:70,h:90,r:0}];status('練習用の架空配置（実際のステージではありません）');renderObjects();setMode('aim')};
 $('stage').onchange=()=>{loadLayout();status('BATTLE '+$('stage').value+' を選択'+layoutInfo())};$('character').onchange=()=>{if($('character').value!=='other')$('ab').checked=$('character').value==='rover';draw()};$('saveLayout').onclick=()=>{if(demo||!$('stage').value){status('実スクショとBATTLE番号を指定してから保存してください。');return}try{localStorage.setItem(key(),JSON.stringify(objects.map(norm)));status('BATTLE '+$('stage').value+' の配置を保存しました。')}catch{status('端末に保存できませんでした。')}};$('loadLayout').onclick=()=>{loadLayout();status('配置を復元'+layoutInfo())};$('preset').onclick=()=>{loadLayout(true);status('標準配置を復元'+layoutInfo())};$('phase').onclick=()=>{for(let o of objects){if(o.karakuri){o.off=!o.off;o.uncertain=false}}renderObjects();draw();status('からくり状態を一括反転'+layoutInfo())};$('clearLayout').onclick=()=>{objects=[];renderObjects();draw()};$('undo').onclick=()=>{objects.pop();renderObjects();draw()};$('clearAim').onclick=()=>{aim=null;draw()};$('saveImg').onclick=()=>{let a=document.createElement('a');a.href=cv.toDataURL('image/png');a.download='kaliyuga-guide.png';a.click()};$('resetSettings').onclick=()=>{for(let k in defaults)$(k).value=defaults[k];draw()};document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));for(let id of [...Object.keys(defaults),'ab','initial','showBounds'])$(id).oninput=draw;
 $('demo').click();
 </script><script>
-/* Ver.1.4 操作性改善 */
+/* 共通UI：画像管理・キャラ中心調整・表示サイズ */
 (()=>{
-  if(document.getElementById('v13board'))return;
-  const style=document.createElement('style');
-  style.textContent=`
-    #v13board{position:relative;margin:8px auto;max-width:100%}
-    #v13board #c{width:100%;height:auto;display:block}
-    #v13zoom{width:160px;max-width:100%;height:auto;touch-action:pan-y;margin:auto}
-    #v13pad{display:grid;grid-template-columns:repeat(3,42px);gap:4px;justify-content:center}
-    #v13pad button{padding:4px;min-height:38px}
-    #v13pad button:disabled{opacity:.35}
-    #v13controls select{min-height:34px}
-  `;
-  document.head.append(style);
-  const board=document.createElement('div');
-  board.id='v13board';cv.before(board);board.append(cv);
-  const panel=document.createElement('div');panel.id='v13controls';panel.className='panel';
-  panel.innerHTML=`<div class="bar"><label>画像サイズ <select id="v13fit">
-    <option value="70" selected>標準（画面に収める）</option>
-    <option value="90">大きめ</option><option value="full">横幅いっぱい</option>
-    </select></label><button id="v13fine" type="button">中心微調整</button></div>
-    <div id="v13editor" hidden style="margin-top:10px;text-align:center">
-    <canvas id="v13zoom" width="240" height="240"></canvas>
-    <div class="bar" style="justify-content:center;margin:8px 0">
-    <label>移動幅 <select id="v13step"><option>1</option><option>3</option><option>5</option></select> px</label>
-    <label>拡大 <select id="v13mag"><option value="3">3倍</option><option value="5">5倍</option></select></label></div>
-    <div id="v13pad"><span></span><button data-v13="0,-1">↑</button><span></span>
-    <button data-v13="-1,0">←</button><button id="v13reset">↺</button><button data-v13="1,0">→</button>
-    <span></span><button data-v13="0,1">↓</button><span></span></div>
-    <small id="v13xy"></small><div class="bar" style="justify-content:center;margin-top:8px">
-    <button id="v13pick">中心を指定し直す</button><button id="v13ok">完了</button></div></div>`;
-  board.before(panel);
-  const z=$('v13zoom'),zg=z.getContext('2d');
-  let base=null,pick=null;
-  const originalDraw=draw;
-  function fit(){
-    const v=$('v13fit').value;
-    board.style.width=v==='full'?'100%':`min(100%, ${v*W/H}svh)`;
-  }
-  function sync(){
-    fit();
-    cv.style.touchAction=mode==='origin'?'pan-y':'none';
-    if(mode==='aim')$('instruction').textContent='画像内のどこからでも引っ張れます。キャラ中心は固定です。スクロールは画像の外側から。';
-    if(mode==='origin')$('instruction').textContent='中心をタップ。スクロールでは位置は変わりません。';
-    if($('v13editor').hidden)return;
-    zg.fillStyle='#172434';zg.fillRect(0,0,240,240);
-    if(origin&&img){
-      const span=W*.36*3/Number($('v13mag').value),k=240/span;
-      zg.save();zg.translate(120,120);zg.scale(k,k);zg.translate(-origin.x,-origin.y);
-      zg.drawImage(img,0,0,W,H);zg.restore();
-    }else if(origin){
-      zg.fillStyle='#486a87';zg.beginPath();zg.arc(120,120,48,0,Math.PI*2);zg.fill();
-    }
-    if(origin){
-      zg.strokeStyle='#ff5555';zg.lineWidth=1.5;
-      zg.beginPath();zg.moveTo(102,120);zg.lineTo(138,120);
-      zg.moveTo(120,102);zg.lineTo(120,138);zg.stroke();
-    }
-    $('v13xy').textContent=origin?`中心 X:${origin.x.toFixed(1)} / Y:${origin.y.toFixed(1)} px`:'キャラを指定してください';
-    panel.querySelectorAll('[data-v13],#v13reset').forEach(b=>b.disabled=!origin);
-  }
-  draw=function(){originalDraw();sync()};
-  const setCenter=p=>{
-    origin={x:clamp(p.x,field.x,field.x+field.w),y:clamp(p.y,field.y,field.y+field.h)};
-    draw();
-  };
-  $('v13fine').onclick=()=>{
-    $('v13editor').hidden=!$('v13editor').hidden;
-    if(!$('v13editor').hidden)base=origin?{...origin}:null;
-    sync();
-  };
-  $('v13ok').onclick=()=>{$('v13editor').hidden=true;if(origin)setMode('aim');else sync()};
-  $('v13pick').onclick=()=>setMode('origin');
-  $('v13reset').onclick=()=>{if(base)setCenter(base)};
-  panel.querySelectorAll('[data-v13]').forEach(b=>b.onclick=()=>{
-    if(!origin)return;const [dx,dy]=b.dataset.v13.split(',').map(Number),s=Number($('v13step').value);
-    setCenter({x:origin.x+dx*s,y:origin.y+dy*s});
-  });
-  $('v13fit').onchange=sync;$('v13mag').onchange=sync;
-  /* 中心指定はタップ完了時のみ。 */
-  cv.addEventListener('pointerdown',e=>{
-    if(mode!=='origin')return;
-    e.stopImmediatePropagation();
-    if(mode==='origin'&&e.isPrimary&&e.button===0)
-      pick={id:e.pointerId,x:e.clientX,y:e.clientY};
-  },true);
-  cv.addEventListener('pointerup',e=>{
-    if(mode!=='origin')return;
-    e.stopImmediatePropagation();
-    if(pick&&pick.id===e.pointerId&&Math.hypot(e.clientX-pick.x,e.clientY-pick.y)<8){
-      const p=pos(e);setCenter(p);base={...origin};aim=null;setMode('aim');
-    }
-    pick=null;
-  },true);
-  cv.addEventListener('pointercancel',()=>{pick=null},true);
-  $('file').addEventListener('change',()=>{base=null;pick=null;$('v13editor').hidden=true},true);
-  $('demo').addEventListener('click',()=>{base=null;pick=null;$('v13editor').hidden=true},true);
-  window.addEventListener('resize',sync);
-  draw();
+'use strict';
+const isDies=false, canvas=$('c'), main=document.querySelector('main');
+const make=(tag,id,cls)=>{const e=document.createElement(tag);if(id)e.id=id;if(cls)e.className=cls;return e};
+const nav=document.querySelector('nav');nav.id='uNav';nav.style.cssText='';nav.innerHTML='<a id="uHome" href="https://jinnemutai.github.io/-/home/">← ホームへ戻る</a><span id="uVersion">'+(isDies?'Ver.9.2':'Ver.1.5')+'</span>';
+const header=document.querySelector('header');header.querySelector('h1').textContent=(isDies?'ディエス・イレ':'カリ・ユガ')+'の星墓 軌道ガイド';header.querySelector('small').textContent=isDies?'第8階層 / ビジョンベース・分身の軌道':'第7階層 / ブロック反射・パネルの軌道';
+const oldUpload=$('file').closest('.panel');oldUpload.insertAdjacentHTML('beforebegin',"\n<div class=\"panel\" id=\"uUpload\"><div class=\"bar\"><label class=\"upload\" for=\"file\">📷 スクショを読み込む</label><button id=\"uPaste\" type=\"button\">貼り付け</button><button id=\"uDelete\" class=\"uDelete\" type=\"button\" disabled>画像削除</button></div><small id=\"uPhotoInfo\" aria-live=\"polite\">画像なし</small><div id=\"uPhotoHelp\">新しい画像で上書き。画像削除はサイト内のみです。</div><div class=\"bar\" style=\"margin-top:6px\"><button id=\"uDemo\" type=\"button\">練習</button><button id=\"uSave\" type=\"button\" disabled>軌道画像を保存</button></div></div>\n");$('uUpload').append($('file'));oldUpload.hidden=true;
+const stagePanel=isDies?$('presetbar'):$('stage').closest('.panel');stagePanel.classList.add('panel');if(!isDies)stagePanel.id='uStagePanel';
+const oldModes=$('modes');oldModes.id='uOriginalModes';oldModes.hidden=true;
+const toolbar=make('div','uToolbar','panel');toolbar.innerHTML='<div class="bar"><button type="button" id="uPick">キャラを選ぶ</button><button type="button" id="uFine">中心の微調整</button><button type="button" id="uAim">軌道を調整</button><button type="button" id="uFit">全画像を表示</button><button type="button" id="uMore" class="uAdvanced" aria-expanded="false">配置・補正 ▾</button></div><div id="uSpecial" hidden></div><small id="uHelp"></small>';
+const special=toolbar.querySelector('#uSpecial');for(const b of oldModes.querySelectorAll('[data-mode]')){if(['aim','origin'].includes(b.dataset.mode))continue;b.classList.remove('extra');special.append(b)}
+if(isDies){const label=$('aimType').closest('label');special.append(label);}
+const board=make('div','uBoard'),empty=make('div','uEmpty');empty.textContent='スクショを読み込むと、ここに軌道ガイドが表示されます。';board.append(canvas);
+const eWrap=make('div');eWrap.innerHTML="<div id=\"uEditor\" hidden><h2>キャラ中心の微調整</h2><p>十字をキャラの球の中心に合わせます。</p><div class=\"uOpts\"><label>拡大 <select id=\"uZoom\"><option value=\"2\">2倍</option><option value=\"3\" selected>3倍</option><option value=\"5\">5倍</option></select></label><label>移動幅 <select id=\"uStep\"><option value=\"1\" selected>1px</option><option value=\"3\">3px</option><option value=\"5\">5px</option></select></label></div><div class=\"uEditorRow\"><canvas id=\"uMag\" width=\"240\" height=\"240\" aria-label=\"中心拡大画像\"></canvas><div id=\"uPad\"><span></span><button type=\"button\" data-u-nudge=\"0,-1\" aria-label=\"上へ\">↑</button><span></span><button type=\"button\" data-u-nudge=\"-1,0\" aria-label=\"左へ\">←</button><button type=\"button\" id=\"uCenterReset\" aria-label=\"調整を元に戻す\">↺</button><button type=\"button\" data-u-nudge=\"1,0\" aria-label=\"右へ\">→</button><span></span><button type=\"button\" data-u-nudge=\"0,1\" aria-label=\"下へ\">↓</button><span></span></div></div><small id=\"uXY\" aria-live=\"off\"></small><div class=\"uActions\"><button id=\"uReselect\" type=\"button\">選び直す</button><button id=\"uDone\" type=\"button\" class=\"uPrimary\">中心を確定</button></div></div>";const editor=eWrap.firstElementChild;
+const result=make('div','uResult','panel'), controls=make('div','uControls');
+if(isDies){result.append($('quickResult'),document.querySelector('.legend'),document.querySelector('.quick'));controls.append($('advanced'));}
+else{const r=$('actualBounce').closest('.panel');for(const child of [...r.childNodes])result.append(child);r.remove();for(const d of [...main.querySelectorAll(':scope > details')])controls.append(d);}
+// Put all common controls in the same order on both pages; retain old nodes for original handlers.
+const oldLayout=isDies?document.querySelector('.layout'):null;
+main.append(nav,header,$('uUpload'),stagePanel,toolbar,editor,empty,board,result,controls);
+if(oldLayout)oldLayout.hidden=true;
+else{const previous=$('board');if(previous)previous.hidden=true;const p=$('instruction').closest('.panel');if(p)p.hidden=true;}
+if(isDies){const p=$('status');toolbar.append(p);p.style.margin='4px 0 0';}
+else toolbar.append($('instruction'));
+if(isDies){$('next').textContent='キャラを選び直す';$('next').onclick=()=>beginPick();}
+// Common visual indicators for block ON/OFF; no change to collision formula.
+if(!isDies){
+ const bPanel=make('div','uBlockControls','panel');bPanel.innerHTML='<strong>ブロック判定</strong><small id="uBlockState"></small><div class="bar"><button type="button" id="uAllOn">全ON</button><button type="button" id="uAllOff">全OFF</button><button type="button" id="uRecalc">軌道を再計算</button></div>';controls.prepend(bPanel);
+ const legend=result.querySelector('.legend');if(legend){const x=document.createElement('span');x.style.color='#ff7888';x.textContent='赤枠 ON';legend.append(x);const y=document.createElement('span');y.style.color='#a4b6c5';y.textContent='灰枠 OFF';legend.append(y);}
+ const toggleAll=off=>{for(const o of objects){if(o.kind==='block'){o.off=off;o.uncertain=false}}renderObjects();draw();};
+ $('uAllOn').onclick=()=>toggleAll(false);$('uAllOff').onclick=()=>toggleAll(true);$('uRecalc').onclick=()=>{draw();status('現在のブロック設定で軌道を再計算しました。'+layoutInfo());};
+}
+let fullImage=false,editorOpen=false,pickAfter=false,centerBase=null,magDrag=null,boardPick=null,lastImage=null,loading=false,pendingName='',photoName='';
+const mag=$('uMag'),mg=mag.getContext('2d');
+function hasImage(){return !!img||demo}
+function validField(){return field.w>0&&field.h>0&&field.x>=-.1&&field.y>=-.1&&field.x+field.w<=W+.1&&field.y+field.h<=H+.1;}
+function fitBoard(){
+ if(!hasImage()){board.hidden=true;empty.hidden=false;return;}
+ board.hidden=false;empty.hidden=true;
+ const crop=!!img&&mode!=='field'&&!fullImage&&validField()&&(isDies?calibrated:(calibrated||field.h<H-1||field.w<W-1));
+ const view=crop?field:{x:0,y:0,w:W,h:H};let avail=board.clientWidth;if(!avail)return;
+ const maxH=Math.max(250,innerHeight*(innerWidth<=720?.66:.73));const k=Math.min(avail/view.w,maxH/view.h);
+ board.style.height=(view.h*k)+'px';canvas.style.position='absolute';canvas.style.width=(W*k)+'px';canvas.style.height=(H*k)+'px';canvas.style.left=((avail-view.w*k)/2-view.x*k)+'px';canvas.style.top=(-view.y*k)+'px';canvas.style.transform='none';
+ $('uFit').textContent=crop?'全画像を表示':'戦闘範囲を表示';$('uFit').disabled=!img||!validField()||(isDies&&!calibrated);
+}
+if(isDies){window.removeEventListener('resize',fitCanvas);fitCanvas=fitBoard;}
+function setCenter(p){origin={x:clamp(p.x,field.x,field.x+field.w),y:clamp(p.y,field.y,field.y+field.h)};draw();}
+function span(){return Math.max(12,field.w*.32*3/Number($('uZoom').value));}
+function paintEditor(){
+ editor.hidden=!editorOpen||!origin||!hasImage();if(editor.hidden)return;
+ const z=240/span();mg.fillStyle='#101824';mg.fillRect(0,0,240,240);mg.save();mg.translate(120,120);mg.scale(z,z);mg.translate(-origin.x,-origin.y);
+ if(img)mg.drawImage(img,0,0,W,H);else{mg.fillStyle='#263d4c';mg.fillRect(0,0,W,H);mg.strokeStyle='#7892a8';mg.strokeRect(field.x,field.y,field.w,field.h);}
+ mg.restore();mg.strokeStyle='#101824';mg.lineWidth=4;mg.beginPath();mg.moveTo(98,120);mg.lineTo(142,120);mg.moveTo(120,98);mg.lineTo(120,142);mg.stroke();mg.strokeStyle='#ff6666';mg.lineWidth=1.8;mg.stroke();
+ $('uXY').textContent=`中心 X ${origin.x.toFixed(1)} / Y ${origin.y.toFixed(1)} px`;
+}
+function sync(){
+ if(img!==lastImage){lastImage=img;if(img){photoName=pendingName||'スクリーンショット';loading=false;fullImage=false;}else photoName='';}
+ $('uPhotoInfo').textContent=loading?'画像を読み込み中…':img?'画像 1枚：'+photoName:demo?'練習モード（画像なし）':'画像なし';
+ $('uDelete').disabled=!img&&!demo&&!loading;$('uSave').disabled=!hasImage();
+ for(const id of ['uPick','uFine','uAim'])$(id).disabled=!hasImage();
+ $('uFit').disabled=!img;
+ result.hidden=!hasImage();
+ $('uPick').classList.toggle('active',mode==='origin'&&!editorOpen);$('uFine').classList.toggle('active',editorOpen);$('uAim').classList.toggle('active',mode==='aim'&&!editorOpen);
+ $('uHelp').textContent=!hasImage()?'スクショ読み込み・貼り付け、または練習を選択。':editorOpen?'矢印で位置を微調整し、中心を確定してください。':mode==='origin'?'手番キャラの中心をタップしてください。':mode==='aim'?'画像内のどこからでも引っ張れます。キャラ中心は固定です。':'選択した補正操作を実行してください。';
+ canvas.style.touchAction=mode==='origin'?'pan-y':'none';
+ if(!isDies){const a=objects.filter(o=>o.kind==='block');$('uBlockState').textContent=`ON ${a.filter(o=>!o.off).length} / OFF ${a.filter(o=>o.off).length} ／ AB ${$('ab').checked?'ON（ブロック無視）':'OFF（ONのブロックで反射）'}`;}
+ fitBoard();paintEditor();
+}
+const originalDraw=draw;draw=function(){originalDraw();sync()};
+function openEditor(){if(!origin){beginPick();return;}centerBase={...origin};editorOpen=true;pickAfter=false;paintEditor();sync();}
+function closeEditor(){editorOpen=false;pickAfter=false;magDrag=null;sync();}
+function beginPick(){if(!hasImage())return;editorOpen=false;pickAfter=true;centerBase=null;if(isDies){quickOrigin=false;if(img&&!calibrated){setMode('field');return;}}setMode('origin');}
+$('uPick').onclick=beginPick;$('uFine').onclick=()=>editorOpen?closeEditor():openEditor();$('uAim').onclick=()=>{closeEditor();if(!origin){beginPick();return;}setMode('aim');};$('uFit').onclick=()=>{fullImage=!fullImage;fitBoard();};
+$('uMore').onclick=()=>{special.hidden=!special.hidden;$('uMore').setAttribute('aria-expanded',String(!special.hidden));$('uMore').textContent=special.hidden?'配置・補正 ▾':'配置・補正 ▴';};
+special.querySelectorAll('[data-mode]').forEach(b=>{const handler=b.onclick;b.onclick=e=>{closeEditor();if(handler)handler.call(b,e);else setMode(b.dataset.mode);};});
+$('uReselect').onclick=beginPick;$('uDone').onclick=()=>{closeEditor();if(origin)setMode(isDies&&bases.length<2?'base':'aim');};$('uCenterReset').onclick=()=>{if(centerBase)setCenter(centerBase);};$('uZoom').onchange=paintEditor;
+for(const b of editor.querySelectorAll('[data-u-nudge]')){b.onclick=()=>{if(!origin)return;const [x,y]=b.dataset.uNudge.split(',').map(Number),n=Number($('uStep').value);setCenter({x:origin.x+x*n,y:origin.y+y*n});};}
+// iOS Safari: cancel default touch-end only on nudge controls and perform exactly one action per tap.
+for(const b of $('uPad').querySelectorAll('button')){let t=null;b.addEventListener('touchstart',ev=>{if(ev.touches.length!==1){t=null;return;}const q=ev.changedTouches[0];t={id:q.identifier,x:q.clientX,y:q.clientY};},{passive:true});b.addEventListener('touchend',ev=>{if(!t)return;const q=Array.from(ev.changedTouches).find(q=>q.identifier===t.id),r=b.getBoundingClientRect();if(q&&Math.hypot(q.clientX-t.x,q.clientY-t.y)<12&&q.clientX>=r.left&&q.clientX<=r.right&&q.clientY>=r.top&&q.clientY<=r.bottom){if(ev.cancelable){ev.preventDefault();b.click();}}t=null;},{passive:false});b.addEventListener('touchcancel',()=>{t=null});b.addEventListener('dblclick',ev=>ev.preventDefault());}
+function mp(e){const r=mag.getBoundingClientRect();return {x:(e.clientX-r.left)*240/r.width,y:(e.clientY-r.top)*240/r.height};}
+mag.addEventListener('pointerdown',e=>{if(!origin||!e.isPrimary||e.button!==0)return;e.preventDefault();mag.setPointerCapture(e.pointerId);magDrag={id:e.pointerId,p:mp(e),base:{...origin},span:span(),moved:false};});mag.addEventListener('pointermove',e=>{if(!magDrag||magDrag.id!==e.pointerId)return;const p=mp(e),dx=p.x-magDrag.p.x,dy=p.y-magDrag.p.y;if(Math.hypot(dx,dy)>4)magDrag.moved=true;if(magDrag.moved)setCenter({x:magDrag.base.x-dx*magDrag.span/240,y:magDrag.base.y-dy*magDrag.span/240});});mag.addEventListener('pointerup',e=>{if(!magDrag||magDrag.id!==e.pointerId)return;if(!magDrag.moved){const p=mp(e);setCenter({x:origin.x+(p.x-120)*magDrag.span/240,y:origin.y+(p.y-120)*magDrag.span/240});}magDrag=null;});for(const event of ['pointercancel','lostpointercapture'])mag.addEventListener(event,()=>{magDrag=null;});
+// Same manual selection on both pages: distinguish a tap from a scroll.
+canvas.addEventListener('pointerdown',e=>{if(mode!=='origin')return;e.stopImmediatePropagation();if(e.isPrimary&&e.button===0)boardPick={id:e.pointerId,x:e.clientX,y:e.clientY};},true);
+canvas.addEventListener('pointerup',e=>{if(mode!=='origin')return;e.stopImmediatePropagation();const p0=boardPick;boardPick=null;if(!p0||p0.id!==e.pointerId||Math.hypot(e.clientX-p0.x,e.clientY-p0.y)>=8)return;const p=pos(e);if(!inField(p))return;if(isDies&&img&&!calibrated){setMode('field');return;}origin=isDies?snapOrigin(p):p;if(isDies)quickOrigin=false;else aim=null;setMode('aim');openEditor();},true);
+canvas.addEventListener('pointercancel',()=>{boardPick=null},true);
+// No image history is kept; only the current decoded image and one analysis buffer.
+function clearPhoto(){++loadId;loading=false;pendingName='';photoName='';lastImage=null;fullImage=false;editorOpen=false;pickAfter=false;centerBase=null;magDrag=null;boardPick=null;img=null;demo=false;snapImage=null;hudInfo=null;calibrated=false;origin=null;$('file').value='';
+ if(isDies){activeGuess=null;stageUncertain=false;alignOffset=null;alignStatus='';bases=[];quickOrigin=true;size(480,650);field={x:0,y:0,w:W,h:H};$('stageDetect').textContent='';setMode('origin');}
+ else{size(480,650);$('stage').value='';renderObjects();status('画像を削除しました。');setMode('origin');}
+ mg.clearRect(0,0,240,240);draw();
+}
+$('uDelete').onclick=clearPhoto;
+const loadOriginal=loadScreenshot;loadScreenshot=function(f){if(!f)return;editorOpen=false;pickAfter=false;centerBase=null;magDrag=null;boardPick=null;pendingName=f.name||'クリップボード画像';loading=true;sync();loadOriginal(f);};
+window.guideLoadFailed=()=>{loading=false;pendingName='';sync();};
+$('uDemo').onclick=()=>{editorOpen=false;pickAfter=false;centerBase=null;loading=false;pendingName='';fullImage=false;$('demo').click();draw();};$('uSave').onclick=()=>{if(hasImage())$(isDies?'save':'saveImg').click();};
+$('uPaste').onclick=async()=>{try{if(!navigator.clipboard?.read)throw Error('not supported');const items=await navigator.clipboard.read();for(const item of items){const type=item.types.find(t=>t.startsWith('image/'));if(!type)continue;const blob=await item.getType(type);loadScreenshot(new File([blob],'クリップボード画像.'+(type.split('/')[1]||'png'),{type}));return;}alert('クリップボードに画像がありません。スクショをコピーしてください。');}catch(e){alert('画像の貼り付けを利用できません。ブラウザの許可を確認するか、スクショを読み込んでください。');}};
+document.addEventListener('paste',e=>{if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const item=[...(e.clipboardData?.items||[])].find(x=>x.kind==='file'&&x.type.startsWith('image/'));const f=item?.getAsFile();if(f){e.preventDefault();loadScreenshot(f);}});
+window.addEventListener('resize',fitBoard);if(window.ResizeObserver){const ro=new ResizeObserver(fitBoard);ro.observe(board);}
+// Original event callbacks captured draw before replacement: also refresh common UI after those inputs.
+for(const input of document.querySelectorAll('input,select')){if(input.id!=='file')input.addEventListener('input',sync);}
+clearPhoto();
 })();
-</script>
-</body></html>
-⋮⋮⋮⋮
-⋮⋮⋮⋮
+
+</script></body></html>
