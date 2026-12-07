@@ -1229,5 +1229,409 @@ for(let id of [...Object.keys(defaults),'ab','initial','showBounds'])
 
 $('demo').click();
 </script>
+
+<script>
+/* Ver.1.3 操作性改善 */
+(()=>{
+  if(document.getElementById('v13board'))return;
+
+  const style=document.createElement('style');
+  style.textContent=`
+    #v13board{
+      position:relative;
+      margin:8px auto;
+      max-width:100%;
+    }
+    #v13board #c{
+      width:100%;
+      height:auto;
+      display:block;
+    }
+    #v13handle{
+      position:absolute;
+      z-index:2;
+      transform:translate(-50%,-50%);
+      border:1px solid #65d8ff;
+      border-radius:50%;
+      background:transparent;
+      touch-action:none;
+      cursor:grab;
+      min-height:0;
+      padding:0;
+    }
+    #v13handle[hidden]{display:none}
+    #v13zoom{
+      width:160px;
+      max-width:100%;
+      height:auto;
+      touch-action:pan-y;
+      margin:auto;
+    }
+    #v13pad{
+      display:grid;
+      grid-template-columns:repeat(3,42px);
+      gap:4px;
+      justify-content:center;
+    }
+    #v13pad button{
+      padding:4px;
+      min-height:38px;
+    }
+    #v13pad button:disabled{opacity:.35}
+    #v13controls select{min-height:34px}
+  `;
+  document.head.append(style);
+
+  const board=document.createElement('div');
+  board.id='v13board';
+  cv.before(board);
+  board.append(cv);
+
+  const handle=document.createElement('button');
+  handle.id='v13handle';
+  handle.type='button';
+  handle.setAttribute('aria-label','キャラを引っ張る');
+  board.append(handle);
+
+  const panel=document.createElement('div');
+  panel.id='v13controls';
+  panel.className='panel';
+
+  panel.innerHTML=`
+    <div class="bar">
+      <label>画像サイズ
+        <select id="v13fit">
+          <option value="70" selected>標準</option>
+          <option value="90">大きめ</option>
+          <option value="full">横幅いっぱい</option>
+        </select>
+      </label>
+      <button id="v13fine" type="button">中心微調整</button>
+    </div>
+
+    <div id="v13editor" hidden
+      style="margin-top:10px;text-align:center">
+
+      <canvas id="v13zoom" width="240" height="240"></canvas>
+
+      <div class="bar"
+        style="justify-content:center;margin:8px 0">
+
+        <label>移動幅
+          <select id="v13step">
+            <option>1</option>
+            <option>3</option>
+            <option>5</option>
+          </select> px
+        </label>
+
+        <label>拡大
+          <select id="v13mag">
+            <option value="3">3倍</option>
+            <option value="5">5倍</option>
+          </select>
+        </label>
+      </div>
+
+      <div id="v13pad">
+        <span></span>
+        <button data-v13="0,-1">↑</button>
+        <span></span>
+        <button data-v13="-1,0">←</button>
+        <button id="v13reset">↺</button>
+        <button data-v13="1,0">→</button>
+        <span></span>
+        <button data-v13="0,1">↓</button>
+        <span></span>
+      </div>
+
+      <small id="v13xy"></small>
+
+      <div class="bar"
+        style="justify-content:center;margin-top:8px">
+        <button id="v13pick">中心を指定し直す</button>
+        <button id="v13ok">完了</button>
+      </div>
+    </div>
+  `;
+
+  board.before(panel);
+
+  const z=$('v13zoom');
+  const zg=z.getContext('2d');
+
+  let base=null;
+  let shotDrag=null;
+  let pick=null;
+
+  const originalDraw=draw;
+
+  function fit(){
+    const v=$('v13fit').value;
+    board.style.width=v==='full'
+      ?'100%'
+      :`min(100%, ${v*W/H}svh)`;
+  }
+
+  function sync(){
+    fit();
+
+    cv.style.touchAction=
+      ['block','field'].includes(mode)
+        ?'none':'pan-y';
+
+    handle.hidden=mode!=='aim'||!origin;
+
+    if(origin){
+      handle.style.left=100*origin.x/W+'%';
+      handle.style.top=100*origin.y/H+'%';
+
+      const d=Math.max(
+        28,Math.min(44,cv.clientWidth*.085)
+      );
+
+      handle.style.width=d+'px';
+      handle.style.height=d+'px';
+    }
+
+    if(mode==='aim'){
+      $('instruction').textContent=
+        '青い円の中から引っ張る。ほかの場所はスクロールできます。';
+    }
+
+    if(mode==='origin'){
+      $('instruction').textContent=
+        '中心をタップ。スクロールでは位置は変わりません。';
+    }
+
+    if($('v13editor').hidden)return;
+
+    zg.fillStyle='#172434';
+    zg.fillRect(0,0,240,240);
+
+    if(origin&&img){
+      const span=W*.36*3/Number($('v13mag').value);
+      const k=240/span;
+
+      zg.save();
+      zg.translate(120,120);
+      zg.scale(k,k);
+      zg.translate(-origin.x,-origin.y);
+      zg.drawImage(img,0,0,W,H);
+      zg.restore();
+
+    }else if(origin){
+      zg.fillStyle='#486a87';
+      zg.beginPath();
+      zg.arc(120,120,48,0,Math.PI*2);
+      zg.fill();
+    }
+
+    if(origin){
+      zg.strokeStyle='#ff5555';
+      zg.lineWidth=1.5;
+      zg.beginPath();
+      zg.moveTo(102,120);
+      zg.lineTo(138,120);
+      zg.moveTo(120,102);
+      zg.lineTo(120,138);
+      zg.stroke();
+    }
+
+    $('v13xy').textContent=origin
+      ?`中心 X:${origin.x.toFixed(1)} / Y:${origin.y.toFixed(1)} px`
+      :'キャラを指定してください';
+
+    panel.querySelectorAll(
+      '[data-v13],#v13reset'
+    ).forEach(b=>b.disabled=!origin);
+  }
+
+  draw=function(){
+    originalDraw();
+    sync();
+  };
+
+  const setCenter=p=>{
+    origin={
+      x:clamp(p.x,field.x,field.x+field.w),
+      y:clamp(p.y,field.y,field.y+field.h)
+    };
+    draw();
+  };
+
+  $('v13fine').onclick=()=>{
+    $('v13editor').hidden=!$('v13editor').hidden;
+
+    if(!$('v13editor').hidden){
+      base=origin?{...origin}:null;
+    }
+
+    sync();
+  };
+
+  $('v13ok').onclick=()=>{
+    $('v13editor').hidden=true;
+    if(origin)setMode('aim');
+    else sync();
+  };
+
+  $('v13pick').onclick=()=>{
+    setMode('origin');
+  };
+
+  $('v13reset').onclick=()=>{
+    if(base)setCenter(base);
+  };
+
+  panel.querySelectorAll('[data-v13]').forEach(b=>{
+    b.onclick=()=>{
+      if(!origin)return;
+
+      const [dx,dy]=b.dataset.v13.split(',').map(Number);
+      const s=Number($('v13step').value);
+
+      setCenter({
+        x:origin.x+dx*s,
+        y:origin.y+dy*s
+      });
+    };
+  });
+
+  $('v13fit').onchange=sync;
+  $('v13mag').onchange=sync;
+
+  /* 意図しないキャラ移動を防止 */
+
+  cv.addEventListener('pointerdown',e=>{
+    if(mode!=='aim'&&mode!=='origin')return;
+
+    e.stopImmediatePropagation();
+
+    if(mode==='origin'&&e.isPrimary&&e.button===0){
+      pick={
+        id:e.pointerId,
+        x:e.clientX,
+        y:e.clientY
+      };
+    }
+  },true);
+
+  cv.addEventListener('pointerup',e=>{
+    if(mode!=='origin')return;
+
+    e.stopImmediatePropagation();
+
+    if(pick&&pick.id===e.pointerId&&
+      Math.hypot(
+        e.clientX-pick.x,
+        e.clientY-pick.y
+      )<8){
+
+      const p=pos(e);
+      setCenter(p);
+      base={...origin};
+      aim=null;
+      setMode('aim');
+    }
+
+    pick=null;
+  },true);
+
+  cv.addEventListener('pointercancel',()=>{
+    pick=null;
+  },true);
+
+  /* キャラ中心付近のみ引っ張り操作 */
+
+  function moveShot(e){
+    if(!shotDrag||shotDrag.id!==e.pointerId)return;
+
+    const b=cv.getBoundingClientRect();
+
+    const dx=shotDrag.x-e.clientX;
+    const dy=shotDrag.y-e.clientY;
+
+    if(Math.hypot(dx,dy)>3){
+      aim={
+        x:dx*W/b.width,
+        y:dy*H/b.height
+      };
+      draw();
+    }
+  }
+
+  handle.addEventListener('pointerdown',e=>{
+    if(mode!=='aim'||!origin||
+      !e.isPrimary||e.button!==0)return;
+
+    e.preventDefault();
+
+    shotDrag={
+      id:e.pointerId,
+      x:e.clientX,
+      y:e.clientY,
+      old:aim
+    };
+
+    handle.setPointerCapture(e.pointerId);
+  });
+
+  handle.addEventListener('pointermove',moveShot);
+
+  handle.addEventListener('pointerup',e=>{
+    moveShot(e);
+    shotDrag=null;
+  });
+
+  handle.addEventListener('pointercancel',()=>{
+    if(shotDrag)aim=shotDrag.old;
+    shotDrag=null;
+    draw();
+  });
+
+  handle.addEventListener('lostpointercapture',()=>{
+    shotDrag=null;
+  });
+
+  $('file').addEventListener('change',()=>{
+    base=null;
+    shotDrag=null;
+    pick=null;
+    $('v13editor').hidden=true;
+  },true);
+
+  $('demo').addEventListener('click',()=>{
+    base=null;
+    shotDrag=null;
+    pick=null;
+    $('v13editor').hidden=true;
+  },true);
+
+  window.addEventListener('resize',sync);
+
+  if(window.ResizeObserver){
+    new ResizeObserver(()=>{
+      if(origin){
+        const d=Math.max(
+          28,Math.min(44,cv.clientWidth*.085)
+        );
+
+        handle.style.width=d+'px';
+        handle.style.height=d+'px';
+      }
+    }).observe(cv);
+  }
+
+  document.title=document.title.replace('V1.2','V1.3');
+
+  document.querySelector('h1').textContent=
+    document.querySelector('h1').textContent
+      .replace('V1.2','V1.3');
+
+  draw();
+})();
+</script>
+
 </body>
 </html>
